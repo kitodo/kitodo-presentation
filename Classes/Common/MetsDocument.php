@@ -674,12 +674,12 @@ final class MetsDocument extends AbstractDocument
             // There is a physical structure (no anchor or year mets).
             foreach ($useGroups as $useGroup) {
                 if (empty($id)) {
-                    $thumbnail = $this->physicalStructureInfo[$this->physicalStructure[1]]['files'][$useGroup] ?? null;
+                    $thumbnail = $this->getPhysicalStructureNodeFileByPage(1, $useGroup);
                 } else {
-                    $parentId = $this->smLinks['l2p'][$id][0] ?? null;
-                    $thumbnail = $this->physicalStructureInfo[$parentId]['files'][$useGroup] ?? null;
+                    $parentId = $this->smLinks['l2p'][$id][0] ?? '';
+                    $thumbnail = $this->getPhysicalStructureNodeFile($parentId, $useGroup);
                 }
-                if ($thumbnail !== null) {
+                if (!empty($thumbnail)) {
                     break;
                 }
             }
@@ -1211,14 +1211,13 @@ final class MetsDocument extends AbstractDocument
 
         if ($this->hasFulltext) {
             $useGroups = $this->useGroupsConfiguration->getFulltext();
-            $physicalStructureNode = $this->getPhysicalStructureNode($id);
+            $files = $this->getPhysicalStructureNodeFiles($id);
             $fileLocations = [];
 
-            if (!empty($physicalStructureNode)) {
-                while ($useGroup = array_shift($useGroups)) {
-                    if (in_array($useGroup, array_keys($physicalStructureNode['files'] ?? []))) {
-                        $fileLocations[$useGroup] = $this->getFileLocation($physicalStructureNode['files'][$useGroup]);
-                    }
+            while ($useGroup = array_shift($useGroups)) {
+                $file = $files[$useGroup] ?? null;
+                if (!empty($file)) {
+                    $fileLocations[$useGroup] = $this->getFileLocation($file);
                 }
             }
 
@@ -1227,7 +1226,7 @@ final class MetsDocument extends AbstractDocument
                 return $fullText;
             }
 
-            $fullText = GeneralUtility::makeInstance(FullTextReader::class, $this->formats)->getFromXml($id, $fileLocations, $physicalStructureNode);
+            $fullText = GeneralUtility::makeInstance(FullTextReader::class, $this->formats)->getFromXml($id, $fileLocations, $files);
         }
 
         return $fullText;
