@@ -300,7 +300,7 @@ class TableOfContentsController extends AbstractController
             );
             if (
                 !empty($this->requestData['double'])
-                && $page < $currentDocument->numPages
+                && $page < $currentDocument->getTotalPages()
             ) {
                 $nextPhysicalNode = $currentDocument->getPhysicalStructureNodeByPage((int) $page + 1);
                 if (!empty($nextPhysicalNode['id'])) {
