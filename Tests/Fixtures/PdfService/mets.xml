@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mets:mets xmlns:mets="http://www.loc.gov/METS/"
+           xmlns:mods="http://www.loc.gov/mods/v3"
+           xmlns:xlink="http://www.w3.org/1999/xlink">
+    <mets:dmdSec ID="DMDLOG_0000">
+        <mets:mdWrap MDTYPE="MODS">
+            <mets:xmlData>
+                <mods:mods>
+                    <mods:recordInfo>
+                        <mods:recordIdentifier source="test">pdf-service-test</mods:recordIdentifier>
+                    </mods:recordInfo>
+                    <mods:titleInfo>
+                        <mods:title>PDF service test document</mods:title>
+                    </mods:titleInfo>
+                </mods:mods>
+            </mets:xmlData>
+        </mets:mdWrap>
+    </mets:dmdSec>
+    <mets:fileSec>
+        <mets:fileGrp USE="DEFAULT">
+            <mets:file ID="FILE_0001" MIMETYPE="image/svg+xml">
+                <mets:FLocat LOCTYPE="URL" xlink:href="http://web:8001/Tests/Fixtures/PdfService/page1.svg"/>
+            </mets:file>
+            <mets:file ID="FILE_0002" MIMETYPE="image/png">
+                <mets:FLocat LOCTYPE="URL" xlink:href="http://web:8001/Tests/Fixtures/PdfService/page2.png"/>
+            </mets:file>
+        </mets:fileGrp>
+    </mets:fileSec>
+    <mets:structMap TYPE="LOGICAL">
+        <mets:div ID="LOG_0000" DMDID="DMDLOG_0000" LABEL="PDF service test document" TYPE="monograph"/>
+    </mets:structMap>
+    <mets:structMap TYPE="PHYSICAL">
+        <mets:div ID="PHYS_0000" TYPE="physSequence">
+            <mets:div ID="PHYS_0001" ORDER="1" TYPE="page">
+                <mets:fptr FILEID="FILE_0001"/>
+            </mets:div>
+            <mets:div ID="PHYS_0002" ORDER="2" TYPE="page">
+                <mets:fptr FILEID="FILE_0002"/>
+            </mets:div>
+        </mets:div>
+    </mets:structMap>
+    <mets:structLink>
+        <mets:smLink xlink:from="LOG_0000" xlink:to="PHYS_0001"/>
+        <mets:smLink xlink:from="LOG_0000" xlink:to="PHYS_0002"/>
+    </mets:structLink>
+</mets:mets>

@@ -1,0 +1,6 @@
+tx_dlf_mail,,,,,,
+,uid,pid,deleted,mail,name,label
+,1,2,0,reader@example.org,Reader,Reader
+tx_dlf_printer,,,,,
+,uid,pid,deleted,print,label
+,1,2,0,https://print.example.org/reading-room/,Reading room

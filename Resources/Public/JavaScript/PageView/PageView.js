@@ -1129,7 +1129,15 @@ dlfViewer.prototype.activateSelection = function () {
 dlfViewer.prototype.resetCropSelection = function () {
     this.map.removeLayer(this.selectionLayer);
     this.source.clear();
+    this.clearCropCoordinates();
     this.setNewCropDrawer(this.source);
+};
+
+/**
+ * clear the coordinates of the crop selection in the form adding the page to the basket
+ */
+dlfViewer.prototype.clearCropCoordinates = function () {
+    $('#addToBasketForm #startX, #addToBasketForm #startY, #addToBasketForm #endX, #addToBasketForm #endY').val('');
 };
 
 /**
@@ -1162,15 +1170,23 @@ dlfViewer.prototype.initCropping = function () {
         var extent = geometry.getExtent();
         var imageExtent = viewerObject.map.getLayers().item(0).getSource().getProjection().getExtent();
 
-        var pixel = ol.extent.getIntersection(imageExtent, extent);
+        // The image is placed at [offset, -height, offset + width, 0] in map coordinates, i.e. the y axis points
+        // upwards and starts at the top edge of the image. The cutout is sent in pixels of the image with the
+        // origin at the top left corner, like the region of the IIIF Image API.
+        var cutout = ol.extent.getIntersection(imageExtent, extent);
         var rotation = viewerObject.map.getView().getRotation();
 
-        // fill form with coordinates
-        $('#addToBasketForm #startX').val(Math.round(pixel[0]));
-        $('#addToBasketForm #startY').val(Math.round(pixel[1]));
-        $('#addToBasketForm #endX').val(Math.round(pixel[2]));
-        $('#addToBasketForm #endY').val(Math.round(pixel[3]));
-        $('#addToBasketForm #rotation').val(Math.round(viewerObject.radianToDegree(rotation)));
+        if (ol.extent.isEmpty(cutout) || ol.extent.getWidth(cutout) < 1 || ol.extent.getHeight(cutout) < 1) {
+            // The selection is outside of the image or has no size (yet), so the whole page is added.
+            viewerObject.clearCropCoordinates();
+        } else {
+            // fill form with coordinates
+            $('#addToBasketForm #startX').val(Math.round(cutout[0] - imageExtent[0]));
+            $('#addToBasketForm #startY').val(Math.round(imageExtent[3] - cutout[3]));
+            $('#addToBasketForm #endX').val(Math.round(cutout[2] - imageExtent[0]));
+            $('#addToBasketForm #endY').val(Math.round(imageExtent[3] - cutout[1]));
+            $('#addToBasketForm #rotation').val(Math.round(viewerObject.radianToDegree(rotation)));
+        }
 
         return geometry;
     };

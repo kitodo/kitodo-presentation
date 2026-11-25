@@ -68,6 +68,39 @@
             <trans-unit id="basket.remove">
                 <source><![CDATA[Remove]]></source>
             </trans-unit>
+            <trans-unit id="basket.defaultPrinter">
+                <source><![CDATA[Default printer]]></source>
+            </trans-unit>
+            <trans-unit id="basket.mail">
+                <source><![CDATA[Send by mail]]></source>
+            </trans-unit>
+            <trans-unit id="basket.print">
+                <source><![CDATA[Print]]></source>
+            </trans-unit>
+            <trans-unit id="basket.selectedEntries">
+                <source><![CDATA[Selected entries]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.noSelection">
+                <source><![CDATA[Please select at least one entry.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.unknownAction">
+                <source><![CDATA[The action is not supported.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.downloadFailed">
+                <source><![CDATA[The PDF could not be created.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.noRecipient">
+                <source><![CDATA[Please choose a recipient.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.mailSent">
+                <source><![CDATA[The mail was sent to %s.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.mailFailed">
+                <source><![CDATA[The mail could not be sent.]]></source>
+            </trans-unit>
+            <trans-unit id="basket.message.printFailed">
+                <source><![CDATA[The selected entries could not be printed.]]></source>
+            </trans-unit>
             <trans-unit id="calendar.allYears">
                 <source><![CDATA[All years overview - ]]></source>
             </trans-unit>

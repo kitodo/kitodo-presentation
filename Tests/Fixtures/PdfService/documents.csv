@@ -1,0 +1,4 @@
+"tx_dlf_documents",,,,,,,,,
+,"uid","pid","tstamp","crdate","deleted","hidden","location","record_id","title"
+,1,20000,1631775000,1631775000,0,0,"http://web:8001/Tests/Fixtures/PdfService/mets.xml","pdf-service-test","PDF service test document"
+,2,20000,1631775000,1631775000,0,0,"http://web:8001/Tests/Fixtures/PdfService/missing.xml","pdf-service-missing","Document that cannot be loaded"

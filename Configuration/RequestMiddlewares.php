@@ -22,6 +22,16 @@ return [
             //'after' => [],
             'priority' => 50,
         ],
+        'dlf/pdf-service' => [
+            'target' => \Kitodo\Dlf\Middleware\PdfService::class,
+            // The site is needed for the site settings, but no page has to be resolved.
+            'after' => [
+                'typo3/cms-frontend/site'
+            ],
+            'before' => [
+                'typo3/cms-frontend/base-redirect-resolver'
+            ]
+        ],
         'dlf/search-in-document' => [
             'target' => \Kitodo\Dlf\Middleware\SearchInDocument::class,
             'after' => [

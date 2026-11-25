@@ -12,7 +12,6 @@
 
 namespace Kitodo\Dlf\Controller;
 
-use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Domain\Model\ActionLog;
 use Kitodo\Dlf\Domain\Model\Basket;
 use Kitodo\Dlf\Domain\Model\Mail;
@@ -21,14 +20,18 @@ use Kitodo\Dlf\Domain\Repository\ActionLogRepository;
 use Kitodo\Dlf\Domain\Repository\MailRepository;
 use Kitodo\Dlf\Domain\Repository\BasketRepository;
 use Kitodo\Dlf\Domain\Repository\PrinterRepository;
+use Kitodo\Dlf\Event\BeforeBasketMailIsSentEvent;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeExceptionInterface;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Mail\MailerInterface;
 use TYPO3\CMS\Core\Mail\MailMessage;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MailUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
-use TYPO3\CMS\Core\Context\Context;
 
 /**
  * Controller class for the plugin 'Basket'.
@@ -137,7 +140,7 @@ class BasketController extends AbstractController
     }
 
     /**
-     * Read the plugin form arguments submitted via POST.
+     * Read the plugin arguments (query string and form data).
      *
      * @access protected
      *
@@ -149,7 +152,7 @@ class BasketController extends AbstractController
     }
 
     /**
-     * Different actions which depends on the chosen action (form)
+     * Run the operation of the clicked button (download, remove, mail or print) on the selected entries.
      *
      * @access public
      *
@@ -160,43 +163,27 @@ class BasketController extends AbstractController
         $this->setStoragePid();
 
         $basket = $this->getBasketData();
-
-        // action remove from basket
-        if (($this->basketArguments['basket_action'] ?? '') === 'remove') {
-            // remove entry from list
-            if (isset($this->basketArguments['selected'])) {
-                $basket = $this->removeFromBasket($this->basketArguments, $basket);
-            }
-        }
-        // action remove from basket
-        if (($this->basketArguments['basket_action'] ?? '') == 'download') {
-            // open selected documents
-            if (isset($this->basketArguments['selected'])) {
-                $pdfUrl = $this->settings['pdfgenerate'];
-                foreach ($this->basketArguments['selected'] as $docValue) {
-                    if ($docValue['id']) {
-                        $docData = $this->getDocumentData($docValue['id'], $docValue) ?: [];
-                        $pdfUrl .= $docData['urlParams'] . $this->settings['pdfparamseparator'];
-                        $this->redirectToUri($pdfUrl);
-                    }
-                }
-            }
-        }
-        // action print from basket
-        if ($this->basketArguments['print_action'] ?? false) {
-            // open selected documents
-            if (isset($this->basketArguments['selected'])) {
-                $this->printDocument();
-            }
-        }
-        // action send mail
-        if ($this->basketArguments['mail_action'] ?? false) {
-            if (isset($this->basketArguments['selected'])) {
-                $this->sendMail();
-            }
+        $items = $this->getSelectedItems($basket);
+        if (empty($items)) {
+            $this->addMessage('basket.message.noSelection', ContextualFeedbackSeverity::WARNING);
+            return $this->redirect('main');
         }
 
-        return $this->redirect('main');
+        switch ($this->basketArguments['basket_action'] ?? '') {
+            case 'download':
+                return $this->downloadItems($items);
+            case 'remove':
+                $this->removeFromBasket(array_keys($items), $basket);
+                return $this->redirect('main');
+            case 'mail':
+                $this->sendMail($items);
+                return $this->redirect('main');
+            case 'print':
+                return $this->printItems($items);
+            default:
+                $this->addMessage('basket.message.unknownAction', ContextualFeedbackSeverity::ERROR);
+                return $this->redirect('main');
+        }
     }
 
     /**
@@ -216,7 +203,7 @@ class BasketController extends AbstractController
             !empty($this->basketArguments['id'])
             && !empty($this->basketArguments['addToBasket'])
         ) {
-            $basket = $this->addToBasket($this->basketArguments, $basket);
+            $this->addToBasket($this->basketArguments, $basket);
         }
 
         return $this->redirect('main');
@@ -234,45 +221,31 @@ class BasketController extends AbstractController
         $this->setStoragePid();
 
         $basket = $this->getBasketData();
+        $items = $this->getBasketItems($basket);
+        $this->view->assign('countDocs', count($items));
 
-        $countDocs = 0;
-        if ($basket->getDocIds()) {
-            $countDocs = count(json_decode($basket->getDocIds(), true));
+        $mailSelect = [0 => LocalizationUtility::translate('basket.chooseMail', 'dlf')];
+        /** @var Mail $mail */
+        foreach ($this->mailRepository->findAll() as $mail) {
+            $mailSelect[$mail->getUid()] = $mail->getName() . ' (' . $mail->getMail() . ')';
         }
-        $this->view->assign('countDocs', $countDocs);
+        $this->view->assign('mailSelect', $mailSelect);
 
-        $allMails = $this->mailRepository->findAll();
-
-        $mailSelect = [];
-        if (iterator_count($allMails) > 0) {
-            $mailSelect[0] = htmlspecialchars(LocalizationUtility::translate('basket.chooseMail', 'dlf'));
-            /** @var Mail $mail */
-            foreach ($allMails as $mail) {
-                $mailSelect[$mail->getUid()] = htmlspecialchars($mail->getName()) . ' (' . htmlspecialchars($mail->getMail()) . ')';
-            }
-            $this->view->assign('mailSelect', $mailSelect);
+        $printSelect = [0 => LocalizationUtility::translate('basket.defaultPrinter', 'dlf')];
+        /** @var Printer $printer */
+        foreach ($this->printerRepository->findAll() as $printer) {
+            $printSelect[$printer->getUid()] = $printer->getLabel();
         }
-
-        $allPrinter = $this->printerRepository->findAll();
-
-        $printSelect = [];
-        if (iterator_count($allPrinter) > 0) {
-            $printSelect[0] = htmlspecialchars(LocalizationUtility::translate('basket.choosePrinter', 'dlf'));
-            /** @var Printer $printer */
-            foreach ($allPrinter as $printer) {
-                $printSelect[$printer->getUid()] = htmlspecialchars($printer->getLabel());
-            }
-            $this->view->assign('printSelect', $printSelect);
-        }
+        $this->view->assign('printSelect', $printSelect);
 
         $entries = [];
-        if ($basket->getDocIds()) {
-            // get each entry
-            foreach (json_decode($basket->getDocIds()) as $value) {
-                $entries[] = $this->getEntry($value);
+        foreach ($items as $key => $item) {
+            $docData = $this->getDocumentData((string) $item['id'], $item);
+            if ($docData !== false) {
+                $entries[] = ['key' => $key, 'BASKETDATA' => $docData];
             }
-            $this->view->assign('entries', $entries);
         }
+        $this->view->assign('entries', $entries);
 
         return $this->htmlResponse();
     }
@@ -318,138 +291,98 @@ class BasketController extends AbstractController
     }
 
     /**
-     * Return one basket entry
-     *
-     * @access protected
-     *
-     * @param object|bool|null $data DocumentData
-     *
-     * @return array<string,mixed> One basket entry
-     */
-    protected function getEntry(object|bool|null $data): array
-    {
-        if (is_object($data)) {
-            $data = get_object_vars($data);
-
-            $id = $data['id'];
-            $startPage = $data['startpage'];
-            $endPage = $data['endpage'];
-            $startX = $data['startX'];
-            $startY = $data['startY'];
-            $endX = $data['endX'];
-            $endY = $data['endY'];
-            $rotation = $data['rotation'];
-
-            $docData = $this->getDocumentData($id, $data);
-
-            $entryKey = $this->getEntryKey($data);
-
-            if ($docData !== false) {
-                $entry = [
-                    'BASKETDATA' => $docData,
-                    'id' => $id,
-                    'NUMBER' => $docData['record_id'],
-                    'key' => $entryKey
-                ];
-
-                $entry['CONTROLS'] = [
-                    'startpage' => $startPage,
-                    'endpage' => $endPage,
-                    'startX' => $startX,
-                    'startY' => $startY,
-                    'endX' => $endX,
-                    'endY' => $endY,
-                    'rotation' => $rotation,
-                ];
-
-                // return one entry
-                return $entry;
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * Returns the download url configured in the basket
+     * Get the title, page information and URL parameters of a basket entry.
      *
      * @access protected
      *
      * @param string $id Document id
-     * @param mixed[] $data DocumentData
+     * @param mixed[] $data Basket entry
      *
-     * @return array<string,mixed>|false Download URL or false
+     * @return array<string,mixed>|false Entry data or false if the document cannot be loaded
      */
     protected function getDocumentData(string $id, array $data): array|false
     {
         // get document instance to load further information
         $this->loadDocument($id);
-        if (isset($this->document)) {
-            // replace url param placeholder
-            $urlParams = $this->getUrlParams($data);
-
-            $downloadUrl = $this->settings['pdfgenerate'] . $urlParams;
-
-            $title = $this->document->getTitle();
-            if (empty($title)) {
-                $title = LocalizationUtility::translate('basket.noTitle', 'dlf') ?: '';
-            }
-
-            // Set page and cutout information
-            $info = '';
-            if ($data['startX'] != '' && $data['endX'] != '') {
-                // cutout
-                $info .= htmlspecialchars(LocalizationUtility::translate('basket.cutout', 'dlf')) . ' ';
-            }
-            if ($data['startpage'] == $data['endpage']) {
-                // One page
-                $info .= htmlspecialchars(LocalizationUtility::translate('basket.page', 'dlf')) . ' ' . $data['startpage'];
-            } else {
-                $info .= htmlspecialchars(LocalizationUtility::translate('basket.page', 'dlf')) . ' ' . $data['startpage'] . '-' . $data['endpage'];
-            }
-            $downloadLink = '<a href="' . $downloadUrl . '" target="_blank">' . htmlspecialchars($title) . '</a> (' . $info . ')';
-            if ($data['startpage'] == $data['endpage']) {
-                $pageNums = 1;
-            } else {
-                $pageNums = $data['endpage'] - $data['startpage'];
-            }
-            return [
-                'downloadUrl' => $downloadUrl,
-                'title' => $title,
-                'info' => $info,
-                'downloadLink' => $downloadLink,
-                'pageNums' => $pageNums,
-                'urlParams' => $urlParams,
-                'record_id' => $this->document->getRecordId(),
-            ];
+        if (!isset($this->document)) {
+            return false;
         }
-        return false;
+
+        $urlParams = $this->getUrlParams($data);
+
+        $title = $this->document->getTitle();
+        if (empty($title)) {
+            $title = LocalizationUtility::translate('basket.noTitle', 'dlf') ?: '';
+        }
+
+        // Set page and cutout information
+        $info = '';
+        if (($data['startX'] ?? '') !== '' && ($data['endX'] ?? '') !== '') {
+            $info .= LocalizationUtility::translate('basket.cutout', 'dlf') . ' ';
+        }
+        $info .= LocalizationUtility::translate('basket.page', 'dlf') . ' ' . $data['startpage'];
+        if ($data['startpage'] != $data['endpage']) {
+            $info .= '-' . $data['endpage'];
+        }
+
+        return [
+            'downloadUrl' => $this->settings['pdfgenerate'] . $urlParams,
+            'title' => $title,
+            'info' => $info,
+            'pageNums' => $this->getPageCount($data),
+            'urlParams' => $urlParams,
+            'record_id' => $this->document->getRecordId(),
+        ];
     }
 
     /**
-     * Get URL parameters by replacing placeholders.
+     * Get the URL parameters of a basket entry for the PDF service by replacing the placeholders of the setting
+     * "pdfparams" with the values of the entry and the record ID of the loaded document.
      *
-     * @param mixed[] $data
+     * @access private
      *
-     * @return string|string[]
+     * @param mixed[] $data Basket entry
+     *
+     * @return string
      */
-    private function getUrlParams(array $data): string|array
+    private function getUrlParams(array $data): string
     {
-        // replace url param placeholder
-        $urlParams = str_replace("##page##", $data['page'] ?? '', $this->settings['pdfparams']);
-        $urlParams = str_replace("##docId##", $this->document->getRecordId(), $urlParams);
-        $urlParams = str_replace("##startpage##", $data['startpage'], $urlParams);
-        if ($data['startpage'] != $data['endpage']) {
-            $urlParams = str_replace("##endpage##", $data['endpage'] ?? '', $urlParams);
-        } else {
-            // remove parameter endpage
-            $urlParams = str_replace(",##endpage##", '', $urlParams);
+        $urlParams = (string) $this->settings['pdfparams'];
+        if ($data['startpage'] == $data['endpage']) {
+            // The end page is omitted for a single page.
+            $urlParams = str_replace(',##endpage##', '', $urlParams);
         }
-        $urlParams = str_replace("##startx##", $data['startX']  ?? '', $urlParams);
-        $urlParams = str_replace("##starty##", $data['startY']  ?? '', $urlParams);
-        $urlParams = str_replace("##endx##", $data['endX']  ?? '', $urlParams);
-        $urlParams = str_replace("##endy##", $data['endY']  ?? '', $urlParams);
-        return str_replace("##rotation##", $data['rotation']  ?? '', $urlParams);
+        return str_replace(
+            ['##page##', '##docId##', '##startpage##', '##endpage##', '##startx##', '##starty##', '##endx##', '##endy##', '##rotation##'],
+            [
+                (string) ($data['page'] ?? ''),
+                $this->document->getRecordId(),
+                (string) $data['startpage'],
+                (string) ($data['endpage'] ?? ''),
+                (string) ($data['startX'] ?? ''),
+                (string) ($data['startY'] ?? ''),
+                (string) ($data['endX'] ?? ''),
+                (string) ($data['endY'] ?? ''),
+                (string) ($data['rotation'] ?? ''),
+            ],
+            $urlParams
+        );
+    }
+
+    /**
+     * Get the number of pages of a basket entry.
+     *
+     * @access private
+     *
+     * @param mixed[] $data Basket entry
+     *
+     * @return int
+     */
+    private function getPageCount(array $data): int
+    {
+        $startPage = (int) $data['startpage'];
+        $endPage = max($startPage, (int) ($data['endpage'] ?? 0));
+        return $endPage - $startPage + 1;
     }
 
     /**
@@ -512,7 +445,7 @@ class BasketController extends AbstractController
             if (!isset($items[$arrayKey])) {
                 $items[$arrayKey] = $documentItem;
 
-                $pdfGenerateUrl = $this->getPdfGenerationUrl($documentItem);
+                $pdfGenerateUrl = $this->settings['pdfgenerate'] . $this->getUrlParams($documentItem);
                 if (!empty($this->settings['pregeneration'])) {
                     // send ajax request to webapp
                     $output .= '
@@ -540,57 +473,22 @@ class BasketController extends AbstractController
     }
 
     /**
-     * Returns the PDF generation URL.
-     *
-     * @access private
-     *
-     * @param mixed[] $documentItem document item
-     *
-     * @return string PDF URL
-     */
-    private function getPdfGenerationUrl(array $documentItem): string
-    {
-        $pdfParams = str_replace("##startpage##", $documentItem['startpage'], $this->settings['pdfparams']);
-        $pdfParams = str_replace("##docId##", $this->document->getRecordId(), $pdfParams);
-        $pdfParams = str_replace("##startx##", $documentItem['startX'], $pdfParams);
-        $pdfParams = str_replace("##starty##", $documentItem['startY'], $pdfParams);
-        $pdfParams = str_replace("##endx##", $documentItem['endX'], $pdfParams);
-        $pdfParams = str_replace("##endy##", $documentItem['endY'], $pdfParams);
-        $pdfParams = str_replace("##rotation##", $documentItem['rotation'], $pdfParams);
-        if ($documentItem['startpage'] != $documentItem['endpage']) {
-            $pdfParams = str_replace("##endpage##", $documentItem['endpage'], $pdfParams);
-        } else {
-            // remove parameter endpage
-            $pdfParams = str_replace(",##endpage##", '', $pdfParams);
-        }
-        return $this->settings['pdfgenerate'] . $pdfParams;
-    }
-
-    /**
-     * Removes selected documents from basket
+     * Removes entries from the basket
      *
      * @access protected
      *
-     * @param mixed[] $piVars plugin variables
+     * @param string[] $keys Keys of the entries to remove
      * @param Basket $basket basket object
      *
      * @return Basket basket
      */
-    protected function removeFromBasket(array $piVars, Basket $basket): Basket
+    protected function removeFromBasket(array $keys, Basket $basket): Basket
     {
         $items = $this->getBasketItems($basket);
-        foreach ($piVars['selected'] as $value) {
-            // Unchecked entries are submitted with an empty id (hidden field of the checkbox).
-            if (is_array($value) && !empty($value['id'])) {
-                unset($items[$this->getEntryKey($value)]);
-            }
+        foreach ($keys as $key) {
+            unset($items[$key]);
         }
-        $update = '';
-        if (!empty($items)) {
-            $update = json_encode($items) ?: '';
-        }
-
-        $basket->setDocIds($update);
+        $basket->setDocIds(empty($items) ? '' : (json_encode($items) ?: ''));
         if ($basket->getUid() !== null) {
             $this->basketRepository->update($basket);
         }
@@ -599,149 +497,207 @@ class BasketController extends AbstractController
     }
 
     /**
-     * Send mail with pdf download url
+     * Redirect to the PDF of the given entries.
      *
      * @access protected
      *
-     * @return void
+     * @param array<string,mixed[]> $items Basket entries
+     *
+     * @return ResponseInterface
      */
-    protected function sendMail(): void
+    protected function downloadItems(array $items): ResponseInterface
     {
-        // send mail
-        $mailId = $this->basketArguments['mail_action'];
-
-        /** @var Mail $mailObject */
-        $mailObject = $this->mailRepository->findByUid((int) $mailId);
-
-        $mailText = htmlspecialchars(LocalizationUtility::translate('basket.mailBody', 'dlf')) . "\n";
-        $numberOfPages = 0;
-        $pdfUrl = $this->settings['pdfdownload'];
-        // prepare links
-        foreach ($this->basketArguments['selected'] as $docValue) {
-            if ($docValue['id']) {
-                $explodeId = explode("_", $docValue['id']);
-                $docData = $this->getDocumentData($explodeId[0], $docValue);
-                if ($docData !== false) {
-                    $pdfUrl .= $docData['urlParams'] . $this->settings['pdfparamseparator'];
-                    $pages = (abs((int) $docValue['startpage'] - (int) $docValue['endpage']));
-                    if ($pages === 0) {
-                        $numberOfPages = $numberOfPages + 1;
-                    } else {
-                        $numberOfPages = $numberOfPages + $pages;
-                    }
-                }
-            }
+        $pdfData = $this->getPdfData($items);
+        if (empty($this->settings['pdfgenerate']) || $pdfData === null) {
+            $this->addMessage('basket.message.downloadFailed', ContextualFeedbackSeverity::ERROR);
+            return $this->redirect('main');
         }
-        // Remove leading/tailing pdfparamseperator
-        $pdfUrl = trim($pdfUrl, $this->settings['pdfparamseparator']);
-        $mailBody = $mailText . $pdfUrl;
-        // Get hook objects.
-        $hookObjects = Helper::getHookObjects('Classes/Controller/BasketController.php');
-        // Hook for getting a customized mail body.
-        foreach ($hookObjects as $hookObj) {
-            if (method_exists($hookObj, 'customizeMailBody')) {
-                // TODO: check it, this method doesnt exist in hooks
-                $mailBody = $hookObj->customizeMailBody($mailText, $pdfUrl);
-            }
-        }
-        $from = MailUtility::getSystemFrom();
-        // send mail
-        $mail = GeneralUtility::makeInstance(MailMessage::class);
-        // Prepare and send the message
-        $mail
-            // subject
-            ->subject(LocalizationUtility::translate('basket.mailSubject', 'dlf'))
-            // Set the From address with an associative array
-            ->setFrom($from)
-            // Set the To addresses with an associative array
-            ->to(new Address($mailObject->getMail(), $mailObject->getName()))
-            ->html($mailBody);
-
-        $this->mailer->send($mail);
-
-        // create entry for action log
-        $newActionLog = GeneralUtility::makeInstance(ActionLog::class);
-        $newActionLog->setFileName($pdfUrl);
-        $newActionLog->setCountPages($numberOfPages);
-        $newActionLog->setLabel('Mail: ' . $mailObject->getMail());
-
-        if ($this->isUserLoggedIn()) {
-            // internal user
-            $newActionLog->setUserId($this->request->getAttribute('frontend.user')->user['uid']);
-            $newActionLog->setName($this->request->getAttribute('frontend.user')->user['username']);
-        } else {
-            // external user
-            $newActionLog->setUserId(0);
-            $newActionLog->setName('n/a');
-        }
-
-        $this->actionLogRepository->add($newActionLog);
+        return $this->redirectToUri($this->settings['pdfgenerate'] . $pdfData['urlParams']);
     }
 
     /**
-     * Sends document information to an external printer (url)
+     * Send a mail with the link to the PDF of the given entries to the selected recipient.
      *
      * @access protected
      *
+     * @param array<string,mixed[]> $items Basket entries
+     *
      * @return void
      */
-    protected function printDocument(): void
+    protected function sendMail(array $items): void
     {
-        $pdfUrl = $this->settings['pdfprint'];
-        $numberOfPages = 0;
-        foreach ($this->basketArguments['selected'] as $docId => $docValue) {
-            if ($docValue['id']) {
-                $docData = $this->getDocumentData($docValue['id'], $docValue);
-                if ($docData !== false) {
-                    $pdfUrl .= $docData['urlParams'] . $this->settings['pdfparamseparator'];
-                    $numberOfPages += $docData['pageNums'];
-                }
+        /** @var Mail|null $recipient */
+        $recipient = $this->mailRepository->findByUid((int) ($this->basketArguments['mail'] ?? 0));
+        if ($recipient === null) {
+            $this->addMessage('basket.message.noRecipient', ContextualFeedbackSeverity::WARNING);
+            return;
+        }
+        $pdfData = $this->getPdfData($items);
+        if (empty($this->settings['pdfdownload']) || $pdfData === null) {
+            $this->addMessage('basket.message.mailFailed', ContextualFeedbackSeverity::ERROR);
+            return;
+        }
+        $pdfUrl = $this->settings['pdfdownload'] . $pdfData['urlParams'];
+
+        $introduction = LocalizationUtility::translate('basket.mailBody', 'dlf');
+        $text = $introduction . "\n\n";
+        $html = '<p>' . htmlspecialchars($introduction) . '</p><ul>';
+        foreach ($pdfData['entries'] as $entry) {
+            $text .= '- ' . $entry['title'] . ' (' . $entry['info'] . ")\n";
+            $html .= '<li>' . htmlspecialchars($entry['title']) . ' (' . htmlspecialchars($entry['info']) . ')</li>';
+        }
+        $text .= "\n" . $pdfUrl . "\n";
+        $html .= '</ul><p><a href="' . htmlspecialchars($pdfUrl) . '">' . htmlspecialchars($pdfUrl) . '</a></p>';
+
+        try {
+            $mail = GeneralUtility::makeInstance(MailMessage::class);
+            $mail
+                ->subject(LocalizationUtility::translate('basket.mailSubject', 'dlf'))
+                ->from(...$this->getSender())
+                ->to(new Address($recipient->getMail(), $recipient->getName()))
+                ->text($text)
+                ->html($html);
+            $this->eventDispatcher->dispatch(new BeforeBasketMailIsSentEvent($mail, $recipient, $pdfUrl, $pdfData['entries']));
+            $this->mailer->send($mail);
+        } catch (TransportExceptionInterface | MimeExceptionInterface $e) {
+            $this->logger->error('Basket mail to "' . $recipient->getMail() . '" could not be sent: ' . $e->getMessage());
+            $this->addMessage('basket.message.mailFailed', ContextualFeedbackSeverity::ERROR);
+            return;
+        }
+
+        $this->logAction('Mail: ' . $recipient->getMail(), $pdfUrl, $pdfData['pageCount']);
+        $this->addMessage('basket.message.mailSent', ContextualFeedbackSeverity::OK, [$recipient->getMail()]);
+    }
+
+    /**
+     * Redirect to the print service of the selected printer, or of the plugin setting "pdfprint" if no printer is
+     * selected, with the given entries.
+     *
+     * @access protected
+     *
+     * @param array<string,mixed[]> $items Basket entries
+     *
+     * @return ResponseInterface
+     */
+    protected function printItems(array $items): ResponseInterface
+    {
+        $printerUid = (int) ($this->basketArguments['printer'] ?? 0);
+        $printer = null;
+        if ($printerUid > 0) {
+            /** @var Printer|null $printer */
+            $printer = $this->printerRepository->findByUid($printerUid);
+            if ($printer === null) {
+                $this->addMessage('basket.message.printFailed', ContextualFeedbackSeverity::ERROR);
+                return $this->redirect('main');
             }
         }
-        // get printer data
-        $printerId = $this->basketArguments['print_action'];
-
-        // get id from db and send selected doc download link
-        $printer = $this->printerRepository->findByUid($printerId);
-
-        // printer is selected
-        if ($printer) {
-            $pdfUrl = $printer->getPrint();
-            $numberOfPages = 0;
-            foreach ($this->basketArguments['selected'] as $docId => $docValue) {
-                if ($docValue['id']) {
-                    $explodeId = explode("_", $docId);
-                    $docData = $this->getDocumentData($explodeId[0], $docValue);
-                    if ($docData !== false) {
-                        $pdfUrl .= $docData['urlParams'] . $this->settings['pdfparamseparator'];
-                        $numberOfPages += $docData['pageNums'];
-                    }
-                }
-            }
-            $pdfUrl = trim($pdfUrl, $this->settings['pdfparamseparator']);
+        $printUrl = $printer !== null ? $printer->getPrint() : (string) ($this->settings['pdfprint'] ?? '');
+        $pdfData = $this->getPdfData($items);
+        if ($printUrl === '' || $pdfData === null) {
+            $this->addMessage('basket.message.printFailed', ContextualFeedbackSeverity::ERROR);
+            return $this->redirect('main');
         }
+        $printUrl .= $pdfData['urlParams'];
 
+        $this->logAction('Print: ' . ($printer !== null ? $printer->getLabel() : 'default'), $printUrl, $pdfData['pageCount']);
+        return $this->redirectToUri($printUrl);
+    }
+
+    /**
+     * Get the data needed for the PDF of the given entries.
+     *
+     * @access private
+     *
+     * @param array<string,mixed[]> $items Basket entries
+     *
+     * @return array{urlParams: string, pageCount: int, entries: array<int, array{title: string, info: string}>}|null
+     *         The URL parameters of all entries, the number of pages and the title and page information of the
+     *         entries, or null if no document of the entries can be loaded
+     */
+    private function getPdfData(array $items): ?array
+    {
+        $urlParams = [];
+        $pageCount = 0;
+        $entries = [];
+        foreach ($items as $item) {
+            $docData = $this->getDocumentData((string) $item['id'], $item);
+            if ($docData === false) {
+                continue;
+            }
+            $urlParams[] = $docData['urlParams'];
+            $pageCount += $docData['pageNums'];
+            $entries[] = ['title' => $docData['title'], 'info' => $docData['info']];
+        }
+        if (empty($urlParams)) {
+            return null;
+        }
+        return [
+            'urlParams' => implode((string) $this->settings['pdfparamseparator'], $urlParams),
+            'pageCount' => $pageCount,
+            'entries' => $entries,
+        ];
+    }
+
+    /**
+     * Get the sender of the basket mails: the default sender of the TYPO3 installation.
+     *
+     * @access private
+     *
+     * @return Address[]
+     */
+    private function getSender(): array
+    {
+        $from = MailUtility::getSystemFrom() ?? [];
+        $senders = [];
+        foreach ($from as $key => $value) {
+            $senders[] = is_int($key) ? new Address($value) : new Address($key, $value);
+        }
+        return $senders;
+    }
+
+    /**
+     * Add an entry to the action log.
+     *
+     * @access private
+     *
+     * @param string $label
+     * @param string $fileName URL of the PDF or print service
+     * @param int $countPages
+     *
+     * @return void
+     */
+    private function logAction(string $label, string $fileName, int $countPages): void
+    {
         $actionLog = GeneralUtility::makeInstance(ActionLog::class);
-        // protocol
-        $actionLog->setPid($this->settings['storagePid']);
-        $actionLog->setFileName($pdfUrl);
-        $actionLog->setCountPages($numberOfPages);
-
+        $actionLog->setPid(max(0, (int) $this->settings['storagePid']));
+        $actionLog->setLabel($label);
+        $actionLog->setFileName($fileName);
+        $actionLog->setCountPages($countPages);
         if ($this->isUserLoggedIn()) {
-            // internal user
-            $actionLog->setUserId($this->request->getAttribute('frontend.user')->user['uid']);
-            $actionLog->setName($this->request->getAttribute('frontend.user')->user['username']);
-            $actionLog->setLabel('Print: ' . $printer->getLabel());
+            $user = $this->request->getAttribute('frontend.user')->user;
+            $actionLog->setUserId((int) $user['uid']);
+            $actionLog->setName((string) $user['username']);
         } else {
-            // external user
             $actionLog->setUserId(0);
             $actionLog->setName('n/a');
-            $actionLog->setLabel('Print: ' . $printer->getLabel());
         }
-        // add action to protocol
         $this->actionLogRepository->add($actionLog);
+    }
 
-        $this->redirectToUri($pdfUrl);
+    /**
+     * Add a flash message shown on the basket page.
+     *
+     * @access private
+     *
+     * @param string $key Key of the message in the language file
+     * @param ContextualFeedbackSeverity $severity
+     * @param mixed[] $arguments Arguments of the message
+     *
+     * @return void
+     */
+    private function addMessage(string $key, ContextualFeedbackSeverity $severity, array $arguments = []): void
+    {
+        $this->addFlashMessage(LocalizationUtility::translate($key, 'dlf', $arguments) ?? $key, '', $severity);
     }
 
     /**
@@ -757,6 +713,26 @@ class BasketController extends AbstractController
     {
         $items = json_decode($basket->getDocIds() ?? '', true);
         return is_array($items) ? $items : [];
+    }
+
+    /**
+     * Get the stored entries selected in the form. Only the keys of the entries are submitted, so that the values
+     * of an entry (pages, cutout) are always taken from the basket.
+     *
+     * @access private
+     *
+     * @param Basket $basket basket object
+     *
+     * @return array<string,mixed[]> selected basket entries indexed by entry key
+     */
+    private function getSelectedItems(Basket $basket): array
+    {
+        $selected = $this->basketArguments['selected'] ?? [];
+        if (!is_array($selected)) {
+            return [];
+        }
+        $keys = array_filter($selected, fn ($key) => is_string($key) && $key !== '');
+        return array_intersect_key($this->getBasketItems($basket), array_flip($keys));
     }
 
     /**

@@ -52,12 +52,56 @@
     margin: 0;
 }
 
-/* Actions in one row: the selects (in "div") and the submit button. */
-.tx-dlf-basket-list + div {
+/* Messages after an action, colored by severity (success, info, notice, warning, danger). */
+.tx-dlf-basket-messages {
+    margin: 0 0 var(--demo-space-m);
+    padding: 0;
+    list-style: none;
+}
+
+.tx-dlf-basket-messages > li {
+    margin-bottom: var(--demo-space-xs);
+    padding: var(--demo-space-xs) var(--demo-space-s);
+    border-left: 4px solid var(--demo-muted);
+    background: var(--demo-hover);
+}
+
+.tx-dlf-basket-messages > .tx-dlf-basket-message-success {
+    border-left-color: #2e7d32;
+}
+
+.tx-dlf-basket-messages > .tx-dlf-basket-message-warning {
+    border-left-color: #ed6c02;
+}
+
+.tx-dlf-basket-messages > .tx-dlf-basket-message-danger {
+    border-left-color: #c62828;
+}
+
+/* Actions for the selected entries: one row per action, the select (if any) before its button. */
+.tx-dlf-basket-actions {
+    display: grid;
+    gap: var(--demo-space-s);
+    margin: 0;
+    padding: var(--demo-space-s);
+    border: var(--demo-border-width) solid var(--demo-border);
+}
+
+.tx-dlf-basket-actions > legend {
+    padding: 0 var(--demo-space-xs);
+    color: var(--demo-muted);
+}
+
+.tx-dlf-basket-actions > div {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--demo-space-s);
+}
+
+.tx-dlf-basket-actions select {
+    flex: 1 1 12em;
+    min-width: 0;
 }
 
 .tx-dlf-goto-basket {

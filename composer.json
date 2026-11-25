@@ -59,6 +59,9 @@
     "typo3/testing-framework": "^9.7",
     "vlucas/phpdotenv": "^5.6"
   },
+  "suggest": {
+    "ext-imagick": "Required by the fallback PDF service of the basket plugin"
+  },
   "replace": {
     "typo3-ter/dlf": "self.version"
   },

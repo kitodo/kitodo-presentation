@@ -89,6 +89,50 @@
                 <source><![CDATA[Remove]]></source>
                 <target><![CDATA[Entfernen]]></target>
             </trans-unit>
+            <trans-unit id="basket.defaultPrinter" approved="yes">
+                <source><![CDATA[Default printer]]></source>
+                <target><![CDATA[Standarddrucker]]></target>
+            </trans-unit>
+            <trans-unit id="basket.mail" approved="yes">
+                <source><![CDATA[Send by mail]]></source>
+                <target><![CDATA[Per E-Mail senden]]></target>
+            </trans-unit>
+            <trans-unit id="basket.print" approved="yes">
+                <source><![CDATA[Print]]></source>
+                <target><![CDATA[Drucken]]></target>
+            </trans-unit>
+            <trans-unit id="basket.selectedEntries" approved="yes">
+                <source><![CDATA[Selected entries]]></source>
+                <target><![CDATA[Ausgewählte Einträge]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.noSelection" approved="yes">
+                <source><![CDATA[Please select at least one entry.]]></source>
+                <target><![CDATA[Bitte wählen Sie mindestens einen Eintrag aus.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.unknownAction" approved="yes">
+                <source><![CDATA[The action is not supported.]]></source>
+                <target><![CDATA[Die Aktion wird nicht unterstützt.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.downloadFailed" approved="yes">
+                <source><![CDATA[The PDF could not be created.]]></source>
+                <target><![CDATA[Das PDF konnte nicht erstellt werden.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.noRecipient" approved="yes">
+                <source><![CDATA[Please choose a recipient.]]></source>
+                <target><![CDATA[Bitte wählen Sie einen Empfänger aus.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.mailSent" approved="yes">
+                <source><![CDATA[The mail was sent to %s.]]></source>
+                <target><![CDATA[Die E-Mail wurde an %s gesendet.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.mailFailed" approved="yes">
+                <source><![CDATA[The mail could not be sent.]]></source>
+                <target><![CDATA[Die E-Mail konnte nicht gesendet werden.]]></target>
+            </trans-unit>
+            <trans-unit id="basket.message.printFailed" approved="yes">
+                <source><![CDATA[The selected entries could not be printed.]]></source>
+                <target><![CDATA[Die ausgewählten Einträge konnten nicht gedruckt werden.]]></target>
+            </trans-unit>
             <trans-unit id="calendar.allYears" approved="yes">
                 <source><![CDATA[All years overview - ]]></source>
                 <target><![CDATA[Jahrgangsübersicht - ]]></target>

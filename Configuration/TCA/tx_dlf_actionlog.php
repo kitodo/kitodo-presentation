@@ -57,10 +57,10 @@ return [
         'file_name' => [
             'label' => 'LLL:EXT:dlf/Resources/Private/Language/locallang_labels.xlf:tx_dlf_actionlog.file_name',
             'config' => [
-                'type' => 'input',
-                'size' => 30,
-                'max' => 255,
-                'eval' => 'alphanum_x,unique',
+                'type' => 'text',
+                'cols' => 30,
+                'rows' => 3,
+                'readOnly' => true,
                 'default' => '',
                 'searchable' => false,
             ],

@@ -171,6 +171,7 @@ pages, tenant records and documents have been created:
 | `{page:root}`    | UID of the root page.                                                               |
 | `{solrCore}`     | UID of the Solr core record in the storage folder.                                  |
 | `{library}`      | UID of the library owning the documents (created by the ingest, `0` without documents). |
+| `{siteBase}`     | Base URL of the site without trailing slash, e.g. `http://localhost:1380/demo-showcase`. |
 | `{record:<key>}` | UID of the record with the given key (only in [records](#records), e.g. the group of a user). |
 
 ### Documents
@@ -214,7 +215,7 @@ siteSettings:
   demo.loginPid: '{page:login}'
 ```
 
-Values may contain the placeholders `{page:<key>}` and `{solrCore}` (see [Placeholders](#placeholders)), but not
+Values may contain the placeholders `{page:<key>}`, `{solrCore}` and `{siteBase}` (see [Placeholders](#placeholders)), but not
 `{library}`, since the site settings are written before the documents are ingested.
 
 The demo site set (`Configuration/Sets/Demo/settings.definitions.yaml`) provides the following settings:

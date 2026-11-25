@@ -367,7 +367,7 @@ CREATE TABLE tx_dlf_actionlog (
     crdate int(11) DEFAULT '0' NOT NULL,
     deleted smallint(6) DEFAULT '0' NOT NULL,
     user_id int(11) DEFAULT '0' NOT NULL,
-    file_name varchar(255) DEFAULT '' NOT NULL,
+    file_name text NOT NULL,
     count_pages int(11) DEFAULT '0' NOT NULL,
     name varchar(100) DEFAULT '' NOT NULL,
     label varchar(255) DEFAULT '' NOT NULL,

@@ -1,6 +1,9 @@
 categories:
   kitodo:
     label: 'Kitodo.Presentation'
+  kitodo.pdfService:
+    label: 'Fallback PDF service'
+    parent: kitodo
 
 settings:
   plugin.tx_dlf.persistence.storagePid:
@@ -13,3 +16,19 @@ settings:
     category: kitodo
     type: int
     default: 0
+  dlf.pdfService.enabled:
+    label: 'Enable the fallback PDF service (requires the PHP extension "imagick")'
+    description: 'Generates PDFs of document pages at "?middleware=dlf/pdf-service&items=", e.g. for the basket plugin when no external PDF service is available.'
+    category: kitodo.pdfService
+    type: bool
+    default: false
+  dlf.pdfService.maxPages:
+    label: 'Maximum number of pages of a PDF'
+    category: kitodo.pdfService
+    type: int
+    default: 50
+  dlf.pdfService.resolution:
+    label: 'Resolution of rendered vector images (e.g. SVG) and of raster images without resolution in DPI'
+    category: kitodo.pdfService
+    type: int
+    default: 150

@@ -77,6 +77,12 @@ class BootstrapService
      */
     protected array $contentByPage = [];
 
+    /**
+     * @access protected
+     * @var string Base URL of the created site without trailing slash, e.g. "http://localhost:1380/demo-showcase"
+     */
+    protected string $siteBase = '';
+
     public function __construct(
         protected readonly TenantService $tenantService,
         protected readonly IngestService $ingestService,
@@ -131,6 +137,7 @@ class BootstrapService
 
         $this->pageUids = [];
         $this->contentByPage = [];
+        $this->siteBase = rtrim(rtrim($baseUrl, '/') . $scenario['basePath'], '/');
         $root = $scenario['root'] ?? [];
         $root['is_siteroot'] = 1;
         $root['children'] = $scenario['pages'] ?? [];
@@ -151,7 +158,7 @@ class BootstrapService
         // previously created demo site would be used otherwise.
         $this->siteWriter->write($siteIdentifier, [
             'rootPageId' => $this->pageUids['root'],
-            'base' => rtrim($baseUrl, '/') . $scenario['basePath'],
+            'base' => $this->siteBase . '/',
             'dependencies' => [$scenario['siteSet']],
             'languages' => [
                 [
@@ -497,7 +504,11 @@ class BootstrapService
      */
     protected function getPlaceholderReplacements(int $solrCoreUid, int $libraryUid): array
     {
-        $replacements = ['{solrCore}' => (string) $solrCoreUid, '{library}' => (string) $libraryUid];
+        $replacements = [
+            '{solrCore}' => (string) $solrCoreUid,
+            '{library}' => (string) $libraryUid,
+            '{siteBase}' => $this->siteBase,
+        ];
         foreach ($this->pageUids as $key => $uid) {
             $replacements['{page:' . $key . '}'] = (string) $uid;
         }

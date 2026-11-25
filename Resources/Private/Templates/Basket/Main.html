@@ -15,6 +15,14 @@
     <f:debug title="all">{_all}</f:debug>
 </f:if>
 
+<f:flashMessages as="flashMessages">
+    <ul class="tx-dlf-basket-messages">
+        <f:for each="{flashMessages}" as="flashMessage">
+            <li class="tx-dlf-basket-message-{flashMessage.severity.cssClass}">{flashMessage.message}</li>
+        </f:for>
+    </ul>
+</f:flashMessages>
+
 <p class="tx-dlf-basket-counts">
     <f:if condition="{countDocs} > 0">
         <f:then>
@@ -32,10 +40,10 @@
         </f:else>
     </f:if>
 </p>
-<f:form pageUid="{settings.targetBasket}" action="basket">
+<f:form pageUid="{settings.targetBasket}" action="basket" class="tx-dlf-basket-form">
     <ol class="tx-dlf-basket-list">
         <f:for each="{entries}" as="entry">
-            <li value="{entry.NUMBER}">
+            <li>
                 <dl>
                     <dt>
                         <f:link.typolink parameter="{entry.BASKETDATA.downloadUrl}">
@@ -46,32 +54,27 @@
                         </f:if>
                     </dt>
                     <dd>
-                        <div>
-                            <f:form.checkbox name="selected[{entry.key}][id]" value="{entry.id}" />
-                            <f:for each="{entry.CONTROLS}" as="controlField" key="controlKey">
-                                <f:form.hidden name="selected[{entry.key}][{controlKey}]" value="{controlField}" />
-                            </f:for>
-                        </div>
+                        <f:form.checkbox name="selected" multiple="1" value="{entry.key}" />
                     </dd>
                 </dl>
             </li>
         </f:for>
     </ol>
-    <div>
+    <fieldset class="tx-dlf-basket-actions">
+        <legend><f:translate key="basket.selectedEntries" /></legend>
         <div>
-            <f:form.select name="basket_action"
-                options="{0: '{f:translate(key: \'basket.chooseAction\')}',
-                'download': '{f:translate(key: \'basket.download\')}',
-                'remove': '{f:translate(key: \'basket.remove\')}'}" />
+            <f:form.button name="basket_action" value="download"><f:translate key="basket.download" /></f:form.button>
+            <f:form.button name="basket_action" value="remove"><f:translate key="basket.remove" /></f:form.button>
         </div>
         <div>
-            <f:form.select options="{mailSelect}" name="mail_action"/>
+            <f:form.select name="mail" options="{mailSelect}" />
+            <f:form.button name="basket_action" value="mail"><f:translate key="basket.mail" /></f:form.button>
         </div>
         <div>
-            <f:form.select options="{printSelect}" name="print_action"/>
+            <f:form.select name="printer" options="{printSelect}" />
+            <f:form.button name="basket_action" value="print"><f:translate key="basket.print" /></f:form.button>
         </div>
-        <f:form.submit value="Send"/>
-    </div>
+    </fieldset>
 </f:form>
 
 <f:format.raw>

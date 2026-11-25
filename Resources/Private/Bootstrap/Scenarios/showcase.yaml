@@ -32,6 +32,8 @@ pluginSettings:
 siteSettings:
   # Shows the login status in the menu
   demo.loginPid: '{page:login}'
+  # Generates the PDFs of the basket, since there is no external PDF service in the demo
+  dlf.pdfService.enabled: true
 
 records:
   fe_groups:
@@ -45,6 +47,17 @@ records:
       password: 'Pass123!'
       name: 'Demo User'
       usergroup: '{record:demoGroup}'
+  # Recipient and printer of the basket, stored in the storage folder like the other Kitodo.Presentation records.
+  # The mails are written to a file by the test environment (mbox transport), the printer simulates printing.
+  tx_dlf_mail:
+    demoMail:
+      name: 'Demo Recipient'
+      mail: 'demo@example.org'
+      label: 'Demo recipient'
+  tx_dlf_printer:
+    demoPrinter:
+      label: 'Reading room printer'
+      print: '{siteBase}/?middleware=dlf/pdf-service&action=print&printer=Reading%20room%20printer&items='
 
 root:
   title: 'Kitodo.Presentation Showcase'
@@ -148,8 +161,10 @@ pages:
       - CType: dlf_basket
         header: 'Basket'
         settings:
-          # There is no PDF service in the demo, so downloading the basket does not work.
-          pdfgenerate: 'https://pdf.example.org/generate/'
+          # The fallback PDF service of the extension (enabled in the site settings)
+          pdfgenerate: '{siteBase}/?middleware=dlf/pdf-service&action=generate&items='
+          pdfdownload: '{siteBase}/?middleware=dlf/pdf-service&action=download&items='
+          pdfprint: '{siteBase}/?middleware=dlf/pdf-service&action=print&items='
 
   login:
     title: 'Login'

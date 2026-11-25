@@ -129,6 +129,10 @@ Basket
       :ref:`t3tsref:data-type-string`
    :Default:
       ##docId##,##startpage##,##endpage##,##startx##,##starty##,##endx##,##endy##,##rotation##
+   :Description:
+      Parameters of a basket entry appended to the URLs of ``pdfgenerate``,
+      ``pdfdownload``, ``pdfprint`` and the printers, see
+      :ref:`basket_pdf_parameters`.
 
  - :Property:
       pdfparamseparator
@@ -149,6 +153,56 @@ Basket
    :Data Type:
       `t3tsref:data-type-page-id`
    :Default:
+
+.. _basket_pdf_parameters:
+
+PDF parameters
+~~~~~~~~~~~~~~
+
+The basket does not create PDFs itself. It appends the parameters of the
+selected entries to the URL of a PDF or print service: ``pdfgenerate`` for
+downloads, ``pdfdownload`` for the link in mails and ``pdfprint`` or the URL
+of the selected printer for printing. The parameters of each entry are built
+from ``pdfparams`` by replacing these placeholders:
+
+``##docId##``
+   Record ID of the document.
+
+``##startpage##``, ``##endpage##``
+   First and last physical page of the entry (1-based). If both are equal,
+   ``,##endpage##`` is removed, so the entry has one parameter less.
+
+``##startx##``, ``##starty##``, ``##endx##``, ``##endy##``
+   Cutout of the page selected with the cropping tool of the page view, or
+   empty for the whole page. The coordinates are pixels of the page image
+   displayed in the page view (file groups ``useGroupsImage``) with the origin
+   in the top left corner, like the region of the IIIF Image API: the cutout
+   spans from (``startx``, ``starty``) at the top left to (``endx``,
+   ``endy``) at the bottom right.
+
+``##rotation##``
+   Clockwise rotation of the page view in degrees.
+
+Several entries are separated by ``pdfparamseparator``. For example, page 3
+and a cutout of page 5 of a document:
+``record-1,3,,,,,0*record-1,5,120,300,860,700,0``.
+
+.. note::
+
+   In earlier versions, the cutout coordinates were the coordinates of the
+   OpenLayers map instead of image pixels: the y coordinates were negative
+   (``-starty`` and ``-endy`` of the current definition, with ``starty`` and
+   ``endy`` swapped). Before version 2.3, they were measured from the bottom
+   edge of static images. PDF services relying on these values have to be
+   adjusted.
+
+For testing or if no external service is available, the extension provides a
+fallback PDF service, which is enabled with the site setting
+``dlf.pdfService.enabled`` and requires the PHP extension ``imagick``. Its
+URLs end with the parameter ``items``, to which the basket appends the
+entries, e.g. ``https://example.org/?middleware=dlf/pdf-service&items=`` for
+``pdfgenerate``. With ``&action=download`` the PDF is downloaded instead of
+shown, with ``&action=print`` printing is simulated.
 
 
 Calendar
