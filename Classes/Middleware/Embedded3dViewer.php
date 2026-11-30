@@ -87,7 +87,7 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
 
         if (
             isset($parameters['viewerParam'])
-            && (!is_array($parameters['viewerParam']) || array_filter($parameters['viewerParam'], fn($value) => !is_scalar($value)) !== [])
+            && (!is_array($parameters['viewerParam']) || array_filter($parameters['viewerParam'], fn ($value) => !is_scalar($value)) !== [])
         ) {
             return $this->warningResponse('Viewer parameters are invalid.', $request);
         }
