@@ -72,6 +72,10 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
             return $this->warningResponse('Model url is missing.', $request);
         }
 
+        if (!is_string($parameters['model']) || !$this->isValidModelUrl($parameters['model'])) {
+            return $this->warningResponse('Model url is invalid.', $request);
+        }
+
         $modelInfo = PathUtility::pathinfo($parameters['model']);
         $modelFormat = $modelInfo["extension"];
         if (empty($modelFormat)) {
@@ -83,6 +87,10 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
             $viewer = $this->getViewerByExtensionConfiguration($modelFormat);
         } else {
             $viewer = $parameters['viewer'];
+        }
+
+        if (!empty($viewer) && (!is_string($viewer) || !preg_match('/^[A-Za-z0-9_-]+$/', $viewer))) {
+            return $this->warningResponse('Viewer name is invalid.', $request);
         }
 
         if (empty($viewer)) {
@@ -196,10 +204,10 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
      */
     public function replacePlaceholders(string $viewerUrl, string $html, $modelUrl, array $modelInfo): string
     {
-        $html = str_replace("{{viewerPath}}", $viewerUrl, $html);
-        $html = str_replace("{{modelUrl}}", $modelUrl, $html);
-        $html = str_replace("{{modelPath}}", $modelInfo["dirname"], $html);
-        return str_replace("{{modelResource}}", $modelInfo["basename"], $html);
+        $html = str_replace("{{viewerPath}}", $this->escape($viewerUrl), $html);
+        $html = str_replace("{{modelUrl}}", $this->escape((string) $modelUrl), $html);
+        $html = str_replace("{{modelPath}}", $this->escape($modelInfo["dirname"] ?? ''), $html);
+        return str_replace("{{modelResource}}", $this->escape($modelInfo["basename"] ?? ''), $html);
     }
 
     /**
@@ -213,8 +221,8 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
         $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
         $html = $resourceFactory->retrieveFileOrFolderObject('EXT:dlf/Resources/Public/Html/Embedded3dViewerStandalone.html')->getContents();
         $file = $resourceFactory->retrieveFileOrFolderObject('EXT:dlf/Resources/Public/JavaScript/Embedded3dViewer/model-viewer-3.5.0.min.js');
-        $html = str_replace('{{modelViewerJS}}', $file->getPublicUrl(), $html);
-        $html = str_replace("{{modelUrl}}", $model, $html);
+        $html = str_replace('{{modelViewerJS}}', $this->escape((string) $file->getPublicUrl()), $html);
+        $html = str_replace("{{modelUrl}}", $this->escape((string) $model), $html);
         return new HtmlResponse($html);
     }
 
@@ -240,5 +248,42 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
 
         $html = $viewerFolder->getFile($htmlFile)->getContents();
         return $this->replacePlaceholders($viewerUrl, $html, $modelUrl, $modelInfo);
+    }
+
+    /**
+     * Check that the model url is either an absolute http(s) url or a relative url without scheme.
+     *
+     * This prevents dangerous schemes like "javascript:" or "data:" from being
+     * passed into url attributes of the viewer templates.
+     *
+     * @param string $model The model url
+     * @return bool
+     */
+    protected function isValidModelUrl(string $model): bool
+    {
+        // Reject control characters and whitespace, which browsers strip from urls.
+        if (preg_match('/[\x00-\x20\x7F]/', $model)) {
+            return false;
+        }
+        $parsedUrl = parse_url($model);
+        if ($parsedUrl === false) {
+            return false;
+        }
+        if (!isset($parsedUrl['scheme'])) {
+            // Relative url: make sure it can't be interpreted as having a scheme.
+            return !preg_match('/^[^\/?#]*:/', $model);
+        }
+        return in_array(strtolower($parsedUrl['scheme']), ['http', 'https'], true) && !empty($parsedUrl['host']);
+    }
+
+    /**
+     * Escape a value for safe output in HTML text or (quoted) attribute context.
+     *
+     * @param string $value The value to escape
+     * @return string The escaped value
+     */
+    protected function escape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 }
