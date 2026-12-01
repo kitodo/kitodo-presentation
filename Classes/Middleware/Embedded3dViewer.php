@@ -277,7 +277,7 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
         $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
         $html = $resourceFactory->retrieveFileOrFolderObject('EXT:dlf/Resources/Public/Html/Embedded3dViewerStandalone.html')->getContents(); // @phpstan-ignore-line
         $file = $resourceFactory->retrieveFileOrFolderObject('EXT:dlf/Resources/Public/JavaScript/Embedded3dViewer/model-viewer-4.1.0.min.js');
-        $html = str_replace('{{modelViewerJS}}', $this->escape((string) $file->getPublicUrl()), $html);
+        $html = str_replace('{{modelViewerJS}}', PathUtility::getAbsoluteWebPath($this->escape((string) $file->getPublicUrl())), $html);
         $html = str_replace("{{modelUrl}}", $this->escape($model), $html);
         return new HtmlResponse($html);
     }
