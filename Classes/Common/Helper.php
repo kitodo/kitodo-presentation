@@ -446,6 +446,20 @@ class Helper
     }
 
     /**
+     * Reset the list of loaded documents, e.g. during testing.
+     *
+     * @access public
+     *
+     * @static
+     *
+     * @return void
+     */
+    public static function resetDocumentInstances(): void
+    {
+        self::$docs = [];
+    }
+
+    /**
      * Get language name from ISO code
      *
      * @access public
@@ -484,9 +498,9 @@ class Helper
      *
      * @static
      *
-     * @param int $pid Get the "index_name" from this page only
+     * @param int $pid Get the "index_name" from this page only, or -1 to ignore storage page filtering
      *
-     * @return array<int|string, string> Array mapping record UID to its index_name
+     * @return array<int<1, max>|string, string> Array mapping record UID to its index_name
      */
     public static function getDocumentStructures(int $pid = -1): array
     {
@@ -507,8 +521,7 @@ class Helper
             $allStructures[$structure->getUid()] = $structure->getIndexName();
         }
 
-        // make lookup-table uid -> indexName
-        return array_column($allStructures, 'indexName', 'uid');
+        return $allStructures;
     }
 
     /**
