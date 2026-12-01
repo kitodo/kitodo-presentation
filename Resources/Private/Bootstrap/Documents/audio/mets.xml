@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Demo document of the Kitodo.Presentation bootstrap mechanism, see Resources/Private/Bootstrap/Scenarios/README.md.
+    The placeholder {documentUrl} is replaced with the public URL of this document's directory.
+
+    Audio recording of 15 seconds with three tracks of 5 seconds each (a tone rising by a major third per track),
+    created with ffmpeg. The tracks are linked to the recording by mets:area (BETYPE="TIME"). The cover image is a
+    small image created with ffmpeg.
+-->
+<mets:mets xmlns:mets="http://www.loc.gov/METS/" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/mods.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd">
+    <mets:dmdSec ID="DMDLOG_0000">
+        <mets:mdWrap MDTYPE="MODS">
+            <mets:xmlData>
+                <mods:mods>
+                    <mods:recordInfo>
+                        <mods:recordIdentifier source="kitodo-demo">kitodo-demo-audio</mods:recordIdentifier>
+                    </mods:recordInfo>
+                    <mods:titleInfo>
+                        <mods:title>Three Demo Tones</mods:title>
+                    </mods:titleInfo>
+                    <mods:name type="personal">
+                        <mods:displayForm>Smith, Anna</mods:displayForm>
+                        <mods:namePart type="family">Smith</mods:namePart>
+                        <mods:namePart type="given">Anna</mods:namePart>
+                        <mods:role>
+                            <mods:roleTerm authority="marcrelator" type="code">cmp</mods:roleTerm>
+                        </mods:role>
+                    </mods:name>
+                    <mods:name type="corporate">
+                        <mods:displayForm>Kitodo Demo Library</mods:displayForm>
+                        <mods:role>
+                            <mods:roleTerm authority="marcrelator" type="code">own</mods:roleTerm>
+                        </mods:role>
+                    </mods:name>
+                    <mods:originInfo eventType="production">
+                        <mods:place>
+                            <mods:placeTerm type="text">Leipzig</mods:placeTerm>
+                        </mods:place>
+                        <mods:dateIssued encoding="iso8601" keyDate="yes">1958</mods:dateIssued>
+                    </mods:originInfo>
+                    <mods:language>
+                        <mods:languageTerm authority="iso639-2b" type="code">zxx</mods:languageTerm>
+                    </mods:language>
+                    <mods:classification>Sound Recordings</mods:classification>
+                    <mods:physicalDescription>
+                        <mods:extent>15 seconds</mods:extent>
+                    </mods:physicalDescription>
+                </mods:mods>
+            </mets:xmlData>
+        </mets:mdWrap>
+    </mets:dmdSec>
+    <mets:fileSec>
+        <mets:fileGrp USE="AUDIO">
+            <mets:file ID="FILE_0001_AUDIO" MIMETYPE="audio/mpeg"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/audio.mp3"/></mets:file>
+        </mets:fileGrp>
+        <mets:fileGrp USE="THUMBS">
+            <mets:file ID="FILE_0001_THUMBS" MIMETYPE="image/jpeg"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/cover.jpg"/></mets:file>
+        </mets:fileGrp>
+    </mets:fileSec>
+    <mets:structMap TYPE="LOGICAL">
+        <mets:div ID="LOG_0000" DMDID="DMDLOG_0000" TYPE="album" LABEL="Three Demo Tones">
+            <mets:div ID="LOG_0001" TYPE="track" LABEL="Track 1: C"/>
+            <mets:div ID="LOG_0002" TYPE="track" LABEL="Track 2: E"/>
+            <mets:div ID="LOG_0003" TYPE="track" LABEL="Track 3: G sharp"/>
+        </mets:div>
+    </mets:structMap>
+    <mets:structMap TYPE="PHYSICAL">
+        <mets:div ID="PHYS_0000" TYPE="physSequence">
+            <mets:div ID="PHYS_0001" ORDER="1" ORDERLABEL="00:00" TYPE="track">
+                <mets:fptr><mets:area FILEID="FILE_0001_AUDIO" BEGIN="00:00:00" BETYPE="TIME"/></mets:fptr>
+                <!-- Cover image, also shown as thumbnail in the search results -->
+                <mets:fptr FILEID="FILE_0001_THUMBS"/>
+            </mets:div>
+            <mets:div ID="PHYS_0002" ORDER="2" ORDERLABEL="00:05" TYPE="track">
+                <mets:fptr><mets:area FILEID="FILE_0001_AUDIO" BEGIN="00:00:05" BETYPE="TIME"/></mets:fptr>
+            </mets:div>
+            <mets:div ID="PHYS_0003" ORDER="3" ORDERLABEL="00:10" TYPE="track">
+                <mets:fptr><mets:area FILEID="FILE_0001_AUDIO" BEGIN="00:00:10" BETYPE="TIME"/></mets:fptr>
+            </mets:div>
+        </mets:div>
+    </mets:structMap>
+    <mets:structLink>
+        <mets:smLink xlink:from="LOG_0000" xlink:to="PHYS_0001"/>
+        <mets:smLink xlink:from="LOG_0000" xlink:to="PHYS_0002"/>
+        <mets:smLink xlink:from="LOG_0000" xlink:to="PHYS_0003"/>
+        <mets:smLink xlink:from="LOG_0001" xlink:to="PHYS_0001"/>
+        <mets:smLink xlink:from="LOG_0002" xlink:to="PHYS_0002"/>
+        <mets:smLink xlink:from="LOG_0003" xlink:to="PHYS_0003"/>
+    </mets:structLink>
+</mets:mets>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1">
+    <!--
+        Demo score of the Kitodo.Presentation bootstrap mechanism, see Resources/Private/Bootstrap/Scenarios/README.md.
+        Theme of "Ode to Joy" (Ludwig van Beethoven, public domain) in eight measures with a page break after measure 4.
+        The measures are referenced by their xml:id in the METS file.
+    -->
+    <meiHead>
+        <fileDesc>
+            <titleStmt>
+                <title>Ode to Joy</title>
+                <composer>Ludwig van Beethoven</composer>
+            </titleStmt>
+            <pubStmt>
+                <publisher>Kitodo Demo Library</publisher>
+            </pubStmt>
+        </fileDesc>
+    </meiHead>
+    <music>
+        <body>
+            <mdiv>
+                <score>
+                    <scoreDef meter.count="4" meter.unit="4" key.sig="0">
+                        <staffGrp>
+                            <staffDef n="1" lines="5" clef.shape="G" clef.line="2"/>
+                        </staffGrp>
+                    </scoreDef>
+                    <section>
+                        <measure n="1" xml:id="m1">
+                            <staff n="1"><layer n="1">
+                                <note pname="e" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/><note pname="f" oct="4" dur="4"/><note pname="g" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="2" xml:id="m2">
+                            <staff n="1"><layer n="1">
+                                <note pname="g" oct="4" dur="4"/><note pname="f" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/><note pname="d" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="3" xml:id="m3">
+                            <staff n="1"><layer n="1">
+                                <note pname="c" oct="4" dur="4"/><note pname="c" oct="4" dur="4"/><note pname="d" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="4" xml:id="m4">
+                            <staff n="1"><layer n="1">
+                                <note pname="e" oct="4" dur="4" dots="1"/><note pname="d" oct="4" dur="8"/><note pname="d" oct="4" dur="2"/>
+                            </layer></staff>
+                        </measure>
+                        <pb/>
+                        <measure n="5" xml:id="m5">
+                            <staff n="1"><layer n="1">
+                                <note pname="e" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/><note pname="f" oct="4" dur="4"/><note pname="g" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="6" xml:id="m6">
+                            <staff n="1"><layer n="1">
+                                <note pname="g" oct="4" dur="4"/><note pname="f" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/><note pname="d" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="7" xml:id="m7">
+                            <staff n="1"><layer n="1">
+                                <note pname="c" oct="4" dur="4"/><note pname="c" oct="4" dur="4"/><note pname="d" oct="4" dur="4"/><note pname="e" oct="4" dur="4"/>
+                            </layer></staff>
+                        </measure>
+                        <measure n="8" xml:id="m8" right="end">
+                            <staff n="1"><layer n="1">
+                                <note pname="d" oct="4" dur="4" dots="1"/><note pname="c" oct="4" dur="8"/><note pname="c" oct="4" dur="2"/>
+                            </layer></staff>
+                        </measure>
+                    </section>
+                </score>
+            </mdiv>
+        </body>
+    </music>
+</mei>
