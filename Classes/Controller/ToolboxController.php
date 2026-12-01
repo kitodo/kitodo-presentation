@@ -33,6 +33,17 @@ use TYPO3\CMS\Core\Utility\MathUtility;
 class ToolboxController extends AbstractController
 {
     /**
+     * Former names of tools that were renamed. A configuration that still
+     * uses a former name renders the tool under its new name.
+     *
+     * @var array<string, string> The new names of tools by their former names
+     */
+    private const RENAMED_TOOLS = [
+        // renamed in Kitodo.Presentation 8.0.0, needs to be kept until version 9.0.0
+        'pdfDownloadTool' => 'fileDownloadTool',
+    ];
+
+    /**
      * @access private
      * @var AbstractDocument This holds the current document
      */
@@ -82,6 +93,10 @@ class ToolboxController extends AbstractController
             $tools = explode(',', $this->settings['tools']);
             $toolsToRender = [];
             foreach ($tools as $tool) {
+                if (isset(self::RENAMED_TOOLS[$tool])) {
+                    $this->logger->notice('The toolbox tool "' . $tool . '" was renamed to "' . self::RENAMED_TOOLS[$tool] . '". Please update the configuration of the toolbox plugin.');
+                    $tool = self::RENAMED_TOOLS[$tool];
+                }
                 $this->renderToolByName($tool);
                 $toolsToRender[$tool] = true;
             }
