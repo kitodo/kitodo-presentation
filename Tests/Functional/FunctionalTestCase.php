@@ -14,6 +14,7 @@ namespace Kitodo\Dlf\Tests\Functional;
 
 use Dotenv\Dotenv;
 use GuzzleHttp\Client as HttpClient;
+use Kitodo\Dlf\Common\DocumentAnnotation;
 use Kitodo\Dlf\Common\DocumentCacheManager;
 use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\Indexer;
@@ -131,6 +132,9 @@ class FunctionalTestCase extends \TYPO3\TestingFramework\Core\Functional\Functio
         Helper::resetIndexNameCache();
         Indexer::resetProcessedDocs();
         Indexer::resetIndexConf();
+        Solr::resetRegistry();
+        Helper::resetDocumentInstances();
+        DocumentAnnotation::resetInstance();
 
         $this->persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
 
