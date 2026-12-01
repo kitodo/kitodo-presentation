@@ -90,6 +90,7 @@ class HelperGetUrlTest extends UnitTestCase
         $requestFactory = $this->createMock(RequestFactory::class);
         $requestFactory->method('request')->willReturnCallback(
             function (string $uri, string $method, array $options) use (&$responses): ResponseInterface {
+                self::assertSame('GET', $method);
                 $this->requests[] = [$uri, $options];
                 return array_shift($responses);
             }
