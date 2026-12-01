@@ -1009,7 +1009,7 @@ final class IiifManifest extends AbstractDocument
      */
     private function setFileUseDownload(string $iiifId, $iiif): void
     {
-        $useGroups = $this->useGroupsConfiguration->getDownload();
+        $useGroups = $this->useGroupsConfiguration->getDownloadFile();
 
         if (!empty($useGroups)) {
             $docPdfRendering = $iiif->getRenderingUrlsForFormat('application/pdf');
@@ -1108,7 +1108,12 @@ final class IiifManifest extends AbstractDocument
             $canvasOrder = 0;
 
             $fileUseThumbs = $this->useGroupsConfiguration->getThumbnail();
-            $fileUses = $this->useGroupsConfiguration->getImage();
+            // An IIIF canvas has a single image, which is used for display
+            // as well as for download.
+            $fileUses = array_values(array_unique(array_merge(
+                $this->useGroupsConfiguration->getDisplayImage(),
+                $this->useGroupsConfiguration->getDownloadImage()
+            )));
 
             foreach ($canvases as $canvas) {
                 $canvasOrder++;
