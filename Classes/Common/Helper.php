@@ -484,9 +484,9 @@ class Helper
      *
      * @static
      *
-     * @param int $pid Get the "index_name" from this page only
+     * @param int $pid Get the "index_name" from this page only, or -1 to ignore storage page filtering
      *
-     * @return array<int|string, string> Array mapping record UID to its index_name
+     * @return array<int, string> Array mapping record UID to its index_name
      */
     public static function getDocumentStructures(int $pid = -1): array
     {
@@ -507,8 +507,7 @@ class Helper
             $allStructures[$structure->getUid()] = $structure->getIndexName();
         }
 
-        // make lookup-table uid -> indexName
-        return array_column($allStructures, 'indexName', 'uid');
+        return $allStructures;
     }
 
     /**
