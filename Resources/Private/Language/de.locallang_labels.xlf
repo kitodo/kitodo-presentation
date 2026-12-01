@@ -698,12 +698,12 @@
                 <source>Metadata fields required for indexing documents</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDisplayImage">
-                <source>Display image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
-                <target>Anzeigebild Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Seitenansichten nach aufsteigender Größe sortiert (Standard ist "DEFAULT,MAX")</target>
+                <source>Display image filegroups: comma-separated list of @USE attribute values ordered by increasing size (if empty, the deprecated "Page filegroups" are used, which default to "DEFAULT,MAX")</source>
+                <target>Anzeigebild Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Seitenansichten nach aufsteigender Größe sortiert (wenn leer, werden die veralteten "Einzelseiten Dateigruppen" verwendet, deren Standard "DEFAULT,MAX" ist)</target>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDownloadImage">
-                <source>Download image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
-                <target>Download-Bild Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Seitenansichten nach aufsteigender Größe sortiert (Standard ist "DEFAULT,MAX")</target>
+                <source>Download image filegroups: comma-separated list of @USE attribute values ordered by increasing size (if empty, the deprecated "Page filegroups" are used, which default to "DEFAULT,MAX")</source>
+                <target>Download-Bild Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Seitenansichten nach aufsteigender Größe sortiert (wenn leer, werden die veralteten "Einzelseiten Dateigruppen" verwendet, deren Standard "DEFAULT,MAX" ist)</target>
             </trans-unit>
             <trans-unit id="config.files.useGroupsImage">
                 <source>Page filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX") (will be removed in Kitodo.Presentation 9.0.0, please use "Display image filegroups" and "Download image filegroups" instead)</source>
@@ -718,8 +718,8 @@
                 <target>Download Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Downloads nach absteigender Priorität sortiert (Standard ist "DOWNLOAD") (wird in Kitodo.Presentation 9.0.0 entfernt, bitte verwenden Sie "Download-Datei Dateigruppen" (config.files.useGroupsDownloadFile))</target>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDownloadFile">
-                <source>Download file filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD")</source>
-                <target>Download-Datei Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Downloads nach absteigender Priorität sortiert (Standard ist "DOWNLOAD")</target>
+                <source>Download file filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (if empty, the deprecated "Download filegroups" are used, which default to "DOWNLOAD")</source>
+                <target>Download-Datei Dateigruppen: Komma-getrennte Liste der @USE Attributwerte der Downloads nach absteigender Priorität sortiert (wenn leer, werden die veralteten "Download Dateigruppen" verwendet, deren Standard "DOWNLOAD" ist)</target>
             </trans-unit>
             <trans-unit id="config.files.useGroupsFulltext">
                 <source>Fulltext filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "FULLTEXT")</source>

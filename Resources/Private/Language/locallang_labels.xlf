@@ -528,10 +528,10 @@
                 <source>Metadata fields required for indexing documents</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDisplayImage">
-                <source>Display image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
+                <source>Display image filegroups: comma-separated list of @USE attribute values ordered by increasing size (if empty, the deprecated "Page filegroups" are used, which default to "DEFAULT,MAX")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDownloadImage">
-                <source>Download image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
+                <source>Download image filegroups: comma-separated list of @USE attribute values ordered by increasing size (if empty, the deprecated "Page filegroups" are used, which default to "DEFAULT,MAX")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsImage">
                 <source>Page filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX") (will be removed in Kitodo.Presentation 9.0.0, please use "Display image filegroups" and "Download image filegroups" instead)</source>
@@ -543,7 +543,7 @@
                 <source>Download filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD") (will be removed in Kitodo.Presentation 9.0.0, please use "Download file filegroups" instead (config.files.useGroupsDownloadFile))</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDownloadFile">
-                <source>Download file filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD")</source>
+                <source>Download file filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (if empty, the deprecated "Download filegroups" are used, which default to "DOWNLOAD")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsFulltext">
                 <source>Fulltext filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "FULLTEXT")</source>
