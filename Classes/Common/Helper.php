@@ -486,7 +486,7 @@ class Helper
      *
      * @param int $pid Get the "index_name" from this page only, or -1 to ignore storage page filtering
      *
-     * @return array<int, string> Array mapping record UID to its index_name
+     * @return array<int<1, max>|string, string> Array mapping record UID to its index_name
      */
     public static function getDocumentStructures(int $pid = -1): array
     {
