@@ -1110,10 +1110,11 @@ final class IiifManifest extends AbstractDocument
             $fileUseThumbs = $this->useGroupsConfiguration->getThumbnail();
             // An IIIF canvas has a single image, which is used for display
             // as well as for download.
-            $fileUses = array_values(array_unique(array_merge(
+            $fileUses = array_merge(
                 $this->useGroupsConfiguration->getDisplayImage(),
                 $this->useGroupsConfiguration->getDownloadImage()
-            )));
+            );
+            $fileUses = array_values(array_unique($fileUses));
 
             foreach ($canvases as $canvas) {
                 $canvasOrder++;
