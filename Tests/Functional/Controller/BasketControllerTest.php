@@ -15,6 +15,7 @@ namespace Kitodo\Dlf\Tests\Functional\Controller;
 use Kitodo\Dlf\Controller\BasketController;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Session\UserSession;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 
@@ -169,6 +170,7 @@ class BasketControllerTest extends AbstractControllerTestCase
         $controller = $this->setUpController(BasketController::class, self::$settings, $templateHtml);
         $request = $this->setUpTemplateRequest($action, [], $arguments)
             ->withAttribute('frontend.user', $frontendUser);
+        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $response = $controller->processRequest($request);
 
