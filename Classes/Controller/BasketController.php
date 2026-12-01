@@ -136,7 +136,7 @@ class BasketController extends AbstractController
         $this->mailer = $mailer;
     }
 
-    /** 
+    /**
      * Read the plugin form arguments submitted via POST.
      *
      * @access protected
