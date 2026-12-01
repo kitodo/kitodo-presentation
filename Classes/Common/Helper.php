@@ -952,21 +952,14 @@ class Helper
                 self::warning('Refused to fetch URL "' . $currentUrl . '" because it is not a valid http(s) URL.');
                 return false;
             }
-            unset($configuration['curl']);
+            $configuration['curl'] = [];
             if ($validateHost) {
                 $addresses = $urlValidationService->getAddressesOfAllowedHost($currentUrl, $allowedHosts, $onlyAllowedHosts);
                 if ($addresses === null) {
                     self::warning('Refused to fetch URL "' . $currentUrl . '" because its host is not allowed.');
                     return false;
                 }
-                if ($addresses !== []) {
-                    // Send the request to the addresses that were validated,
-                    // instead of letting the HTTP client resolve the host
-                    // name again.
-                    $configuration['curl'] = [
-                        CURLOPT_RESOLVE => [self::getResolveEntry($currentUrl, $addresses)],
-                    ];
-                }
+                $configuration['curl'] = self::getCurlOptionsForAddresses($currentUrl, $addresses);
             }
             // The body is written to a size limited sink while it is being
             // transferred. A content length may be missing or lie about the
@@ -980,19 +973,7 @@ class Helper
             try {
                 $response = $requestFactory->request($currentUrl, 'GET', $configuration);
             } catch (\Exception $e) {
-                if ($maxSize !== 0 && $declaredSize > $maxSize) {
-                    self::warning(
-                        'Refused to fetch data from URL "' . $currentUrl . '" because its content length of'
-                        . ' ' . $declaredSize . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
-                    );
-                } elseif ($sink->isLimitExceeded()) {
-                    self::warning(
-                        'Refused to fetch data from URL "' . $currentUrl . '" because its size of at least'
-                        . ' ' . $sink->getBytesWritten() . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
-                    );
-                } else {
-                    self::warning('Could not fetch data from URL "' . $currentUrl . '". Error: ' . $e->getMessage() . '.');
-                }
+                self::warnAboutFailedRequest($currentUrl, $e, $sink, $maxSize, $declaredSize);
                 return false;
             }
             $statusCode = $response->getStatusCode();
@@ -1045,6 +1026,61 @@ class Helper
             return self::DEFAULT_MAX_REMOTE_FILE_SIZE;
         }
         return (int) $maxSize;
+    }
+
+    /**
+     * Write a warning to the log that says why a request of Helper::getUrl()
+     * failed.
+     *
+     * @access protected
+     *
+     * @static
+     *
+     * @param string $url The URL that was requested
+     * @param \Exception $exception The exception of the failed request
+     * @param SizeLimitedStream $sink The stream that received the response body
+     * @param int $maxSize The maximum allowed size in bytes, or 0 if there is no limit
+     * @param int $declaredSize The content length that the response declared
+     *
+     * @return void
+     */
+    protected static function warnAboutFailedRequest(string $url, \Exception $exception, SizeLimitedStream $sink, int $maxSize, int $declaredSize): void
+    {
+        if ($maxSize !== 0 && $declaredSize > $maxSize) {
+            self::warning(
+                'Refused to fetch data from URL "' . $url . '" because its content length of'
+                . ' ' . $declaredSize . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
+            );
+        } elseif ($sink->isLimitExceeded()) {
+            self::warning(
+                'Refused to fetch data from URL "' . $url . '" because its size of at least'
+                . ' ' . $sink->getBytesWritten() . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
+            );
+        } else {
+            self::warning('Could not fetch data from URL "' . $url . '". Error: ' . $exception->getMessage() . '.');
+        }
+    }
+
+    /**
+     * Get the curl options that make curl send the request for the given URL
+     * to the given addresses, instead of resolving the host name again.
+     *
+     * @access protected
+     *
+     * @static
+     *
+     * @param string $url The URL that is about to be fetched
+     * @param string[] $addresses The validated addresses of the host, which
+     *                            is empty if the request needs no restriction
+     *
+     * @return array<int, string[]> The curl options
+     */
+    protected static function getCurlOptionsForAddresses(string $url, array $addresses): array
+    {
+        if ($addresses === []) {
+            return [];
+        }
+        return [CURLOPT_RESOLVE => [self::getResolveEntry($url, $addresses)]];
     }
 
     /**
