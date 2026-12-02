@@ -1063,7 +1063,7 @@ final class IiifManifest extends AbstractDocument
             $this->iiif = $resource;
             $this->init('');
         } else {
-            $this->logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(static::class);
+            $this->logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(IiifManifest::class);
             $this->logger->error('Could not load IIIF after deserialization');
         }
     }

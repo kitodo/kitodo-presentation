@@ -1527,7 +1527,7 @@ final class MetsDocument extends AbstractDocument
             // Rebuild the unserializable properties.
             $this->init('', $this->settings);
         } else {
-            $this->logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(static::class);
+            $this->logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(MetsDocument::class);
             $this->logger->error('Could not load XML after deserialization');
         }
     }
