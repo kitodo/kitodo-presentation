@@ -10,9 +10,9 @@
  * LICENSE.txt file that was distributed with this source code.
  */
 
-namespace Kitodo\Dlf\Tests\Unit\Common\Pdf;
+namespace Kitodo\Dlf\Tests\Unit\Middleware\Pdf;
 
-use Kitodo\Dlf\Common\Pdf\PdfItem;
+use Kitodo\Dlf\Middleware\Pdf\PdfItem;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;

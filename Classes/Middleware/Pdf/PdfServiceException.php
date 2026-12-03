@@ -10,7 +10,7 @@
  * LICENSE.txt file that was distributed with this source code.
  */
 
-namespace Kitodo\Dlf\Common\Pdf;
+namespace Kitodo\Dlf\Middleware\Pdf;
 
 /**
  * Error of the PDF service with the HTTP status code of the response.

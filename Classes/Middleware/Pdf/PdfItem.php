@@ -10,7 +10,7 @@
  * LICENSE.txt file that was distributed with this source code.
  */
 
-namespace Kitodo\Dlf\Common\Pdf;
+namespace Kitodo\Dlf\Middleware\Pdf;
 
 /**
  * One item of a PDF request: a page range of a document with an optional cutout and rotation.

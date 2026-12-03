@@ -12,9 +12,9 @@
 
 namespace Kitodo\Dlf\Middleware;
 
-use Kitodo\Dlf\Common\Pdf\PdfGenerator;
-use Kitodo\Dlf\Common\Pdf\PdfItem;
-use Kitodo\Dlf\Common\Pdf\PdfServiceException;
+use Kitodo\Dlf\Middleware\Pdf\PdfGenerator;
+use Kitodo\Dlf\Middleware\Pdf\PdfItem;
+use Kitodo\Dlf\Middleware\Pdf\PdfServiceException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
