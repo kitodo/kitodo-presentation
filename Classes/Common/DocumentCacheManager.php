@@ -12,9 +12,9 @@
 
 namespace Kitodo\Dlf\Common;
 
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -157,21 +157,7 @@ class DocumentCacheManager implements SingletonInterface
     public function setFail(string $location): void
     {
         unset(self::$pool[$this->getIdentifier($location)]);
-        $this->cache->set($this->getIdentifier($location), self::LOAD_FAILED, [], $this->getFailLifetime());
-    }
-
-    /**
-     * Get the lifetime in seconds for cached "load failed" flags.
-     *
-     * @access private
-     *
-     * @return int
-     */
-    private function getFailLifetime(): int
-    {
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
-        $lifetime = (int) ($extConf['failCacheLifetime'] ?? 0);
-        return $lifetime > 0 ? $lifetime : 300;
+        $this->cache->set($this->getIdentifier($location), self::LOAD_FAILED, [], GeneralConfiguration::getInstance()->getFailCacheLifetime());
     }
 
     /**

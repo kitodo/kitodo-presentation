@@ -14,6 +14,7 @@ namespace Kitodo\Dlf\Command;
 
 use Kitodo\Dlf\Common\AbstractDocument;
 use Kitodo\Dlf\Common\Indexer;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Domain\Model\SolrCore;
 use Kitodo\Dlf\Domain\Repository\CollectionRepository;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
@@ -26,7 +27,6 @@ use Kitodo\Dlf\Domain\Model\Library;
 use Kitodo\Dlf\Validation\DocumentValidator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
@@ -84,9 +84,9 @@ class BaseCommand extends Command
 
     /**
      * @access protected
-     * @var mixed[]
+     * @var GeneralConfiguration
      */
-    protected array $extConf;
+    protected GeneralConfiguration $generalConfiguration;
 
     public function __construct(
         CollectionRepository $collectionRepository,
@@ -115,7 +115,7 @@ class BaseCommand extends Command
      */
     protected function initializeRepositories(int $storagePid): void
     {
-        $this->extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf');
+        $this->generalConfiguration = GeneralConfiguration::getInstance();
         $this->storagePid = MathUtility::forceIntegerInRange($storagePid, 0);
         $this->collectionRepository->useStoragePid($this->storagePid);
         $this->documentRepository->useStoragePid($this->storagePid);
@@ -208,7 +208,7 @@ class BaseCommand extends Command
         $doc->configPid = $this->storagePid;
 
         $metadata = $doc->getToplevelMetadata();
-        $validator = new DocumentValidator($metadata, explode(',', $this->extConf['general']['requiredMetadataFields']));
+        $validator = new DocumentValidator($metadata, $this->generalConfiguration->getRequiredMetadataFields());
 
         if ($validator->hasAllMandatoryMetadataFields()) {
             // set title data
@@ -396,7 +396,7 @@ class BaseCommand extends Command
                 $documentCollection->setIndexName($collection);
                 $documentCollection->setLabel($collection);
                 $setSpec = '';
-                if (!empty($this->extConf['general']['publishNewCollections'])) {
+                if ($this->generalConfiguration->publishNewCollections()) {
                     // setSpec only allows unreserved characters (rfc2396).
                     // alnum | "-" | "_" | "." | "!" | "~" | "*" | "'" | "(" | ")"
                     // Here we are a little bit more restrictive because
