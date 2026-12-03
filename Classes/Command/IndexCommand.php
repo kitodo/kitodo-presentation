@@ -186,7 +186,7 @@ class IndexCommand extends BaseCommand
                 $io->info('POSSIBLE REASONS');
                 $io->info('The SOLR core "' . $solrCoreUid . '" is not reachable.');
                 $io->info('The METS document could not be loaded.');
-                $io->info('There are missing mandatory fields (at least one of those: ' . $this->extConf['general']['requiredMetadataFields'] . ') in this document.');
+                $io->info('There are missing mandatory fields (at least one of those: ' . $this->generalConfiguration->getRequiredMetadataFieldsAsString() . ') in this document.');
                 return Command::FAILURE;
             }
 

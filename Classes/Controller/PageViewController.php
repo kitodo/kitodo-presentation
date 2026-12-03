@@ -16,9 +16,9 @@ use Kitodo\Dlf\Common\DocumentAnnotation;
 use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\IiifManifest;
 use Kitodo\Dlf\Common\MetsDocument;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\RedirectResponse;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use Ubl\Iiif\Presentation\Common\Model\Resources\CanvasInterface;
 use Ubl\Iiif\Presentation\Common\Model\Resources\ManifestInterface;
@@ -105,7 +105,7 @@ class PageViewController extends AbstractController
 
         $page = $this->requestData['page'] ?? 0;
 
-        $this->view->assign('forceAbsoluteUrl', $this->extConf['general']['forceAbsoluteUrl'] ?? 0);
+        $this->view->assign('forceAbsoluteUrl', $this->generalConfiguration->forceAbsoluteUrl());
         $this->view->assign('docId', $this->requestData['id']);
         $this->view->assign('page', $page);
 
@@ -245,7 +245,7 @@ class PageViewController extends AbstractController
         }
 
         if (empty($score)) {
-            $this->logger->notice('No score file found for page "' . $page . '" in fileGrps "' . ($this->extConf['files']['useGroupsScore'] ?? '') . '"');
+            $this->logger->notice('No score file found for page "' . $page . '" in fileGrps "' . $this->useGroupsConfiguration->getAsString('Score') . '"');
         }
         return $score;
     }
@@ -292,7 +292,7 @@ class PageViewController extends AbstractController
         }
 
         if (empty($fulltext)) {
-            $this->logger->notice('No full-text file found for page "' . $page . '" in fileGrps "' . ($this->extConf['files']['useGroupsFulltext'] ?? '') . '" in document "' . $this->document->getLocation() . '"');
+            $this->logger->notice('No full-text file found for page "' . $page . '" in fileGrps "' . $this->useGroupsConfiguration->getAsString('Fulltext') . '" in document "' . $this->document->getLocation() . '"');
         }
         return $fulltext;
     }
@@ -436,7 +436,7 @@ class PageViewController extends AbstractController
         }
 
         if (empty($image)) {
-            $this->logger->warning('No image file found for page "' . $page . '" in fileGrps "' . ($this->extConf['files']['useGroupsDisplayImage'] ?? '') . '"');
+            $this->logger->warning('No image file found for page "' . $page . '" in fileGrps "' . $this->useGroupsConfiguration->getAsString('DisplayImage') . '"');
         }
         return $image;
     }
