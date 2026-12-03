@@ -103,9 +103,9 @@
                                 </enabledControls>
                                 <createNewRelationLinkTitle>LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:media.addFileReference</createNewRelationLinkTitle>
                             </appearance>
-                            <behavior>
+                            <behaviour>
                                 <allowLanguageSynchronization>true</allowLanguageSynchronization>
-                            </behavior>
+                            </behaviour>
                         </config>
                     </settings.stylesheet>
                 </el>
