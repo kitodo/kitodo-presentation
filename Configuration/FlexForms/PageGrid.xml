@@ -35,6 +35,9 @@
                             <type>file</type>
                             <maxitems>1</maxitems>
                             <allowed>gif,jpg,jpeg,png</allowed>
+                            <foreign_match_fields>
+                                <fieldname>image</fieldname>
+                            </foreign_match_fields>
                             <appearance type="array">
                                 <headerThumbnail>
                                     <field>uid_local</field>

@@ -91,6 +91,9 @@
                             <type>file</type>
                             <allowed>xsl,xslt</allowed>
                             <maxitems>1</maxitems>
+                            <foreign_match_fields>
+                                <fieldname>stylesheet</fieldname>
+                            </foreign_match_fields>
                             <appearance type="array">
                                 <enabledControls>
                                     <info>1</info>
@@ -103,9 +106,9 @@
                                 </enabledControls>
                                 <createNewRelationLinkTitle>LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:media.addFileReference</createNewRelationLinkTitle>
                             </appearance>
-                            <behavior>
+                            <behaviour>
                                 <allowLanguageSynchronization>true</allowLanguageSynchronization>
-                            </behavior>
+                            </behaviour>
                         </config>
                     </settings.stylesheet>
                 </el>

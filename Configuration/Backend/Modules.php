@@ -21,6 +21,7 @@ return [
         'parent'                => 'tools',
         'position'              => 'bottom',
         'access'                => 'admin',
+        'workspaces'            => 'live',
         'labels'                => 'LLL:EXT:dlf/Resources/Private/Language/locallang_mod_newtenant.xlf',
         'icon'                  => 'EXT:dlf/Resources/Public/Icons/Extension.svg',
         'navigationComponentId' => '@typo3/backend/tree/page-tree-element',

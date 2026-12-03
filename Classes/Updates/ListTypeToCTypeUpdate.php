@@ -29,7 +29,7 @@ final class ListTypeToCTypeUpdate extends AbstractListTypeToCTypeUpdate
             'dlf_calendar' => 'dlf_calendar',
             'dlf_collection' => 'dlf_collection',
             'dlf_embedded3dviewer' => 'dlf_embedded3dviewer',
-            'dlf_validationform' => 'dlf_validationform',
+            'dlf_validation' => 'dlf_validation',
             'dlf_feeds' => 'dlf_feeds',
             'dlf_listview' => 'dlf_listview',
             'dlf_mediaplayer' => 'dlf_mediaplayer',
