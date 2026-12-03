@@ -628,7 +628,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      */
     protected function getFileSetting(string $setting, string $referenceFieldName): string
     {
-        $contentData = $this->request->getAttribute('currentContentObject')?->data ?? [];
+        $contentData = $this->request->getAttribute('currentContentObject')->data ?? [];
         $contentUid = (int) ($contentData['_LOCALIZED_UID'] ?? $contentData['uid'] ?? 0);
         if ($contentUid > 0) {
             $fileReferences = $this->fileRepository->findByRelation('tt_content', $referenceFieldName, $contentUid);
