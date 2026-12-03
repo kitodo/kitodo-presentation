@@ -681,6 +681,10 @@
                 <target>Gültigkeitsdauer der Zwischenspeicherung für nicht ladbare Dokumente (Sekunden): URLs, die nicht als METS/IIIF-Dokument geladen werden können, werden für diese Anzahl von Sekunden gemerkt, damit sie nicht bei jeder Anfrage erneut über das Netzwerk abgerufen werden. Ein Wert von 0 verwendet den Standardwert von 300 Sekunden.</target>
                 <source>Cache lifetime for failed document loads (seconds): Remember URLs that cannot be loaded as METS / IIIF for this many seconds so they are not fetched over the network again on every request. A value of 0 uses the default of 300 seconds.</source>
             </trans-unit>
+            <trans-unit id="config.general.maxRemoteFileSize">
+                <target>Maximale Größe einer entfernten Datei (Bytes): Dokumente und andere Ressourcen werden nicht von URLs geladen, die diese Größe überschreiten, damit übergroße Dateien (z. B. Betriebssystem-Images) den Arbeitsspeicher des Servers nicht erschöpfen können. Ein Wert von 0 deaktiviert die Begrenzung. (Standard ist "104857600", d. h. 100 MiB)</target>
+                <source>Maximum size of a remote file (bytes): Documents and other resources are not loaded from URLs that exceed this size, so that oversized files (e.g. operating system images) cannot exhaust the server's memory. A value of 0 disables the limit. (default is "104857600", i.e. 100 MiB)</source>
+            </trans-unit>
             <trans-unit id="config.general.publishNewCollections">
                 <target>Neue Kollektionen publizieren?: Sollen neue Kollektionen automatisch in der OAI-PMH-Schnittstelle veröffentlicht werden? (Standard ist "TRUE")</target>
                 <source>Publish new collections?: Should new collections automatically be published in the OAI-PMH interface? (default is "TRUE")</source>

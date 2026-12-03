@@ -66,8 +66,9 @@
             <mets:file ID="FILE_0004_THUMBS" MIMETYPE="image/svg+xml"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000004.svg"/></mets:file>
             <mets:file ID="FILE_0005_THUMBS" MIMETYPE="image/svg+xml"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000005.svg"/></mets:file>
             <mets:file ID="FILE_0006_THUMBS" MIMETYPE="image/svg+xml"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000006.svg"/></mets:file>
-            <mets:file ID="FILE_0007_THUMBS" MIMETYPE="image/svg+xml"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000007.svg"/></mets:file>
-            <mets:file ID="FILE_0008_THUMBS" MIMETYPE="image/svg+xml"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000008.svg"/></mets:file>
+            <!-- Page 7 has no thumbnail on purpose: the page grid shows the placeholder image instead. -->
+            <!-- Page 8 thumbnail is a jpeg on purpose (only SVG files are generated) to test the placeholder -->
+            <mets:file ID="FILE_0008_THUMBS" MIMETYPE="image/jpeg"><mets:FLocat LOCTYPE="URL" xlink:href="{documentUrl}/thumbs/00000008-missing.jpg"/></mets:file>
         </mets:fileGrp>
     </mets:fileSec>
     <mets:structMap TYPE="LOGICAL">
@@ -87,7 +88,7 @@
             <mets:div ID="PHYS_0004" ORDER="4" ORDERLABEL="2" TYPE="page"><mets:fptr FILEID="FILE_0004_DEFAULT"/><mets:fptr FILEID="FILE_0004_THUMBS"/></mets:div>
             <mets:div ID="PHYS_0005" ORDER="5" ORDERLABEL="3" TYPE="page"><mets:fptr FILEID="FILE_0005_DEFAULT"/><mets:fptr FILEID="FILE_0005_THUMBS"/></mets:div>
             <mets:div ID="PHYS_0006" ORDER="6" ORDERLABEL="4" TYPE="page"><mets:fptr FILEID="FILE_0006_DEFAULT"/><mets:fptr FILEID="FILE_0006_THUMBS"/></mets:div>
-            <mets:div ID="PHYS_0007" ORDER="7" ORDERLABEL="5" TYPE="page"><mets:fptr FILEID="FILE_0007_DEFAULT"/><mets:fptr FILEID="FILE_0007_THUMBS"/></mets:div>
+            <mets:div ID="PHYS_0007" ORDER="7" ORDERLABEL="5" TYPE="page"><mets:fptr FILEID="FILE_0007_DEFAULT"/></mets:div>
             <mets:div ID="PHYS_0008" ORDER="8" ORDERLABEL="6" TYPE="page"><mets:fptr FILEID="FILE_0008_DEFAULT"/><mets:fptr FILEID="FILE_0008_THUMBS"/></mets:div>
         </mets:div>
     </mets:structMap>
