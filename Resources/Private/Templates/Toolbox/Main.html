@@ -19,10 +19,13 @@
     <ul>
 </f:if>
 
-<f:comment>Render all toolbox tools in the given order.</f:comment>
+<f:comment>
+    Render all toolbox tools in the given order. A tool that does not exist
+    (e.g. because of a typo in the configuration) is skipped.
+</f:comment>
 <f:for each="{tools}" key="tool" as="enabled">
     <f:if condition="{tool}">
-        <f:render section="render.{tool}" arguments="{_all}"/>
+        <f:render section="render.{tool}" arguments="{_all}" optional="true"/>
     </f:if>
 </f:for>
 
