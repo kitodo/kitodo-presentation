@@ -555,10 +555,10 @@ abstract class AbstractDocument
                 Helper::warning('Refused to load document from "' . $location . '" because its host is not allowed.');
                 return $instance;
             }
-            // The host has been validated above (or the location is trusted),
-            // so the fetch is trusted; redirect targets are still validated
-            // by Helper::getUrl().
-            $content = Helper::getUrl($location, true);
+            // Helper::getUrl() validates the host of an untrusted location
+            // again, because it has to send the request to the addresses
+            // that it validated. Redirect targets are validated as well.
+            $content = Helper::getUrl($location, $isTrustedLocation);
             if (is_string($content)) {
                 $xml = Helper::getXmlFileAsString($content);
                 if ($xml !== false) {
