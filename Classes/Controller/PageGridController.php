@@ -96,10 +96,12 @@ class PageGridController extends AbstractController
         $entry['page'] = $number;
         $entry['thumbnail'] = '';
 
-        // Get thumbnail or placeholder.
+        // Get thumbnail or placeholder. A page without a file in any of the
+        // configured file groups has no "files" entry at all.
+        $files = $physicalStructureInfo['files'] ?? [];
         foreach ($fileGrpThumbs as $thumb) {
-            if (array_key_exists($thumb, $physicalStructureInfo['files'])) {
-                $fileId = $physicalStructureInfo['files'][$thumb];
+            if (array_key_exists($thumb, $files)) {
+                $fileId = $files[$thumb];
                 $entry['thumbnail'] = $currentDocument->getFileLocation($fileId);
                 break;
             }
