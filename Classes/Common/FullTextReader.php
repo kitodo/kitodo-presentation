@@ -12,7 +12,7 @@
 
 namespace Kitodo\Dlf\Common;
 
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use TYPO3\CMS\Core\Log\Logger;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -58,7 +58,7 @@ class FullTextReader
     {
         $fullText = '';
 
-        $useGroupsFulltext = $this->getFullTextUseGroups();
+        $useGroupsFulltext = UseGroupsConfiguration::getInstance()->getFulltext();
         $textFormat = "";
         if (!empty($physicalStructureNode)) {
             while ($useGroupFulltext = array_shift($useGroupsFulltext)) {
@@ -132,19 +132,6 @@ class FullTextReader
             $this->logger->warning('Class "' . $class . ' does not exists for "' . $textFormat . ' text format"');
         }
         return $textMiniOcr;
-    }
-
-    /**
-     * Get full text file groups from extension configuration.
-     *
-     * @access private
-     *
-     * @return string[] The full text file groups
-     */
-    private function getFullTextUseGroups(): array
-    {
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'files');
-        return GeneralUtility::trimExplode(',', $extConf['useGroupsFulltext']);
     }
 
     /**
