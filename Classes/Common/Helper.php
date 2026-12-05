@@ -859,7 +859,7 @@ class Helper
     /**
      * Replacement for the TYPO3 GeneralUtility::getUrl().
      *
-     * This method respects the User Agent settings from extConf and limits
+     * This method respects the User Agent and timeout settings from extConf and limits
      * the size of the remote file according to the "maxRemoteFileSize"
      * extension setting (0 disables the limit), so that oversized remote
      * files cannot exhaust the PHP process memory.
@@ -901,7 +901,7 @@ class Helper
         /** @var RequestFactory $requestFactory */
         $requestFactory = GeneralUtility::makeInstance(RequestFactory::class);
         $configuration = [
-            'timeout' => 30,
+            'timeout' => (int) ($extConf['timeout'] ?? 30),
             'headers' => [
                 'User-Agent' => $extConf['userAgent'] ?? 'Kitodo.Presentation',
             ],
