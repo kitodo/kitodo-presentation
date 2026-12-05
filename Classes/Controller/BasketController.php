@@ -482,7 +482,7 @@ class BasketController extends AbstractController
             }
             // add whole document
             if ($piVars['addToBasket'] == 'list') {
-                $documentItem['endpage'] = $this->document->getCurrentDocument()->numPages;
+                $documentItem['endpage'] = $this->document->getCurrentDocument()->getTotalPages();
             }
             // a single page if no end page is given
             if ($documentItem['endpage'] === '' || $documentItem['endpage'] < $documentItem['startpage']) {
