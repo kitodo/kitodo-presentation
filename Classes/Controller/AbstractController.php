@@ -852,12 +852,15 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      * @access protected
      *
      * @param string $documentUrl The document's URL
+     * @param bool $isTrustedLocation Whether the URL originates from a trusted
+     *                               source (the configuration) instead of
+     *                               user input
      *
      * @return ?AbstractDocument
      */
-    protected function getDocumentByUrl(string $documentUrl): ?AbstractDocument
+    protected function getDocumentByUrl(string $documentUrl, bool $isTrustedLocation = false): ?AbstractDocument
     {
-        $doc = Helper::getDocumentInstance($documentUrl, $this->settings);
+        $doc = Helper::getDocumentInstance($documentUrl, $this->settings, $isTrustedLocation);
         if ($doc !== null) {
             $this->buildMultiViewDocuments($documentUrl, $doc);
 

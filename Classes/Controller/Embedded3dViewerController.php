@@ -43,7 +43,14 @@ class Embedded3dViewerController extends AbstractController
 
         // when using the component
         if (!empty($this->settings['document'])) {
-            $this->assignModelFromDocument($this->getDocumentByUrl($this->settings['document']), $siteLanguage);
+            // The location is part of the plugin configuration and not user
+            // input, so it is trusted.
+            $document = $this->getDocumentByUrl($this->settings['document'], true);
+            if ($document !== null) {
+                $this->assignModelFromDocument($document, $siteLanguage);
+            } else {
+                $this->logger->error('Could not load the document "' . $this->settings['document'] . '" of the embedded 3D viewer');
+            }
             return $this->htmlResponse();
         }
 
