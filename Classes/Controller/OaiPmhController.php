@@ -297,6 +297,7 @@ class OaiPmhController extends AbstractController
 
         $this->view->assign('parameters', $this->parameters);
         $this->view->assign('error', $this->error);
+        $this->view->assign('stylesheet', $this->getFileSetting('stylesheet', 'stylesheet'));
 
         // Generate the XML output.
         $xmlOutput = $this->view->render();
