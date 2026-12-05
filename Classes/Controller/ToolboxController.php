@@ -249,7 +249,7 @@ class ToolboxController extends AbstractController
     {
         if (
             $this->isDocMissingOrEmpty()
-            || empty($this->useGroupsConfiguration->getImage())
+            || empty($this->useGroupsConfiguration->getDownloadImage())
         ) {
             // Quit without doing anything if required variables are not set.
             return;
