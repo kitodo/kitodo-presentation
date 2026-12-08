@@ -166,6 +166,30 @@ class ToolboxControllerTest extends AbstractControllerTestCase
     }
 
     #[Test]
+    public function canFileDownloadToolWithFormerName()
+    {
+        // The tool was called "pdfDownloadTool" before it was renamed.
+        $settings = [
+            'storagePid' => self::$storagePid,
+            'tools' => 'pdfDownloadTool'
+        ];
+        $templateHtml = '<html>tools:<f:for each="{tools}" key="tool" as="enabled">{tool}</f:for>
+            workLink:{workLink.url}
+        </html>';
+        $controller = $this->setUpController(ToolboxController::class, $settings, $templateHtml);
+        $request = $this->setUpRequest('main', ['tx_dlf' => [ 'id' => 2002, 'double' => 1, 'page' => 1 ] ]);
+
+        $response = $controller->processRequest($request);
+
+        $response->getBody()->rewind();
+        $actual = $response->getBody()->getContents();
+        $expected = '<html>tools:fileDownloadTool
+            workLink:http://web:8001/Tests/Fixtures/Controller/mets_local/jpegs/full.pdf
+        </html>';
+        $this->assertEquals($expected, $actual);
+    }
+
+    #[Test]
     public function canSearchInDocumentTool()
     {
         $settings = [
