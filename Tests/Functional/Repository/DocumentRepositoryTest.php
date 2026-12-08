@@ -14,6 +14,7 @@ namespace Kitodo\Dlf\Tests\Functional\Repository;
 
 use Doctrine\DBAL\Result;
 use Kitodo\Dlf\Common\AbstractDocument;
+use Kitodo\Dlf\Common\DocumentCacheManager;
 use Kitodo\Dlf\Common\MetsDocument;
 use Kitodo\Dlf\Domain\Model\Document;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
@@ -86,6 +87,23 @@ class DocumentRepositoryTest extends FunctionalTestCase
         $result = $this->documentRepository->findOneByParameters(['location' => $location]);
         self::assertInstanceOf(Document::class, $result);
         self::assertEquals($location, $result->getLocation());
+    }
+
+    #[Test]
+    public function findOneByParametersDoesNotFetchRefusedLocationAsTrusted(): void
+    {
+        // The host is a loopback address that is not in "general.urlAllowList",
+        // so the location is refused when it is loaded as untrusted.
+        $location = 'http://127.0.0.2:9/mets.xml';
+        $result = $this->documentRepository->findOneByParameters(['location' => $location]);
+        self::assertInstanceOf(Document::class, $result);
+        self::assertEquals($location, $result->getLocation());
+        self::assertNull($result->getCurrentDocument());
+        // A refused location is not fetched and therefore not remembered as a
+        // failed load. If the location was fetched as a trusted one after it
+        // had been refused, the failed request would be in the fail cache.
+        $cacheManager = GeneralUtility::makeInstance(DocumentCacheManager::class);
+        self::assertFalse($cacheManager->get($location));
     }
 
     #[Test]
