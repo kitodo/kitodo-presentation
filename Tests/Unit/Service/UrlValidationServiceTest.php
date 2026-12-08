@@ -314,4 +314,60 @@ class UrlValidationServiceTest extends UnitTestCase
             'Redirect from "' . $baseUrl . '" to "' . $location . '".'
         );
     }
+
+    /**
+     * Create a service that resolves "public.example.org" to two public
+     * addresses, "mixed.example.org" to a public and a private address, and
+     * no other host name.
+     */
+    private function createServiceWithFixedAddresses(): UrlValidationService
+    {
+        return new class () extends UrlValidationService {
+            protected function resolveAddresses(string $host): array
+            {
+                return match ($host) {
+                    'public.example.org' => ['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946'],
+                    'mixed.example.org' => ['93.184.216.34', '10.0.0.1'],
+                    default => [],
+                };
+            }
+        };
+    }
+
+    /**
+     * Provide a URL, an allow-list, whether the allow-list is exclusive, and
+     * the expected addresses.
+     *
+     * @return mixed[]
+     */
+    public static function addressesOfAllowedHostProvider(): array
+    {
+        $publicAddresses = ['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946'];
+        return [
+            'public host is restricted to its addresses' => ['https://public.example.org/', [], false, $publicAddresses],
+            'host with a private address is refused' => ['https://mixed.example.org/', [], false, null],
+            'unresolvable host is refused' => ['https://unknown.example.org/', [], false, null],
+            'URL without host is refused' => ['http:///doc.xml', [], false, null],
+            'public IP address needs no restriction' => ['http://93.184.216.34/', [], false, []],
+            'private IP address is refused' => ['http://10.0.0.1/', [], false, null],
+            'allow-listed host needs no restriction' => ['https://mixed.example.org/', ['mixed.example.org'], false, []],
+            'exclusive allow-list permits listed host' => ['https://unknown.example.org/', ['*.example.org'], true, []],
+            'exclusive allow-list refuses public host' => ['https://public.example.org/', ['other.example.org'], true, null],
+            'exclusive allow-list refuses public IP address' => ['http://93.184.216.34/', ['other.example.org'], true, null],
+        ];
+    }
+
+    /**
+     * @param string[] $allowedHosts
+     * @param string[]|null $expected
+     */
+    #[DataProvider('addressesOfAllowedHostProvider')]
+    #[Test]
+    public function getsAddressesOfAllowedHost(string $url, array $allowedHosts, bool $onlyAllowedHosts, ?array $expected): void
+    {
+        self::assertSame(
+            $expected,
+            $this->createServiceWithFixedAddresses()->getAddressesOfAllowedHost($url, $allowedHosts, $onlyAllowedHosts)
+        );
+    }
 }
