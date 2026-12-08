@@ -69,6 +69,24 @@ abstract class AbstractController extends ActionController implements LoggerAwar
 
     /**
      * @access protected
+     * @var FileRepository
+     */
+    protected FileRepository $fileRepository;
+
+    /**
+     * @access public
+     *
+     * @param FileRepository $fileRepository
+     *
+     * @return void
+     */
+    public function injectFileRepository(FileRepository $fileRepository): void
+    {
+        $this->fileRepository = $fileRepository;
+    }
+
+    /**
+     * @access protected
      * @var Document|null This holds the current document
      */
     protected ?Document $document = null;
@@ -593,6 +611,30 @@ abstract class AbstractController extends ActionController implements LoggerAwar
         } else {
             $this->settings[$setting] = (int) $this->settings[$setting];
         }
+    }
+
+    /**
+     * Resolves a file selected in a FlexForm field of type "file" of the current content element.
+     *
+     * @access protected
+     *
+     * @param string $setting name of the setting holding the FlexForm field
+     * @param string $referenceFieldName "fieldname" of the file reference as defined in the FlexForm's "foreign_match_fields"
+     *
+     * @return string "t3://file" link of the referenced file, the setting value or an empty string
+     */
+    protected function getFileSetting(string $setting, string $referenceFieldName): string
+    {
+        $contentData = $this->request->getAttribute('currentContentObject')->data ?? [];
+        $contentUid = (int) ($contentData['_LOCALIZED_UID'] ?? $contentData['uid'] ?? 0);
+        if ($contentUid > 0) {
+            $fileReferences = $this->fileRepository->findByRelation('tt_content', $referenceFieldName, $contentUid);
+            if (!empty($fileReferences)) {
+                return 't3://file?uid=' . $fileReferences[0]->getOriginalFile()->getUid();
+            }
+        }
+        $value = (string) ($this->settings[$setting] ?? '');
+        return MathUtility::canBeInterpretedAsInteger($value) ? '' : $value;
     }
 
     /**
