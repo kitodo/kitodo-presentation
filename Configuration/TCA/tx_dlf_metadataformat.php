@@ -42,7 +42,6 @@ return [
                 'size' => 1,
                 'minitems' => 1,
                 'maxitems' => 1,
-                'default' => 0,
             ],
         ],
         'xpath' => [
