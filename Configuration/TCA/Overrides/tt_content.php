@@ -14,6 +14,8 @@ if (!defined('TYPO3')) {
     die('Access denied.');
 }
 
+$extensionName = 'Dlf';
+
 $excludeList = 'layout,select_key,pages,recursive';
 $addList = 'pi_flexform';
 
@@ -24,7 +26,7 @@ $title = '.plugin.title';
 
 // Plugin "annotation".
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Annotation',
     $langFile . 'annotation' . $title,
 );
@@ -41,7 +43,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Basket',
     $langFile . 'basket' . $title,
     $iconsDirectory . 'tx-dlf-basket.svg'
@@ -59,7 +61,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Calendar',
     $langFile . 'calendar' . $title,
     $iconsDirectory . 'tx-dlf-calendar.svg'
@@ -77,7 +79,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Collection',
     $langFile . 'collection' . $title,
     $iconsDirectory . 'tx-dlf-collection.svg'
@@ -95,7 +97,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Embedded3dViewer',
     $langFile . 'embedded3dViewer' . $title,
     $iconsDirectory . 'tx-dlf-embedded3dviewer.svg'
@@ -113,7 +115,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Validation',
     $langFile . 'validation' . $title,
     $iconsDirectory . 'tx-dlf-validation.svg'
@@ -131,7 +133,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Feeds',
     $langFile . 'feeds' . $title,
     $iconsDirectory . 'tx-dlf-feeds.svg'
@@ -149,7 +151,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'ListView',
     $langFile . 'listView' . $title,
     $iconsDirectory . 'tx-dlf-listview.svg'
@@ -167,7 +169,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'MediaPlayer',
     $langFile . 'mediaPlayer' . $title,
     $iconsDirectory . 'tx-dlf-mediaplayer.svg'
@@ -185,7 +187,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Metadata',
     $langFile . 'metadata' . $title,
     $iconsDirectory . 'tx-dlf-metadata.svg'
@@ -203,7 +205,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Navigation',
     $langFile . 'navigation' . $title,
     $iconsDirectory . 'tx-dlf-navigation.svg'
@@ -221,7 +223,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'OaiPmh',
     $langFile . 'oaiPmh' . $title,
     $iconsDirectory . 'tx-dlf-oaipmh.svg'
@@ -238,7 +240,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'PageGrid',
     $langFile . 'pageGrid' . $title,
     $iconsDirectory . 'tx-dlf-pagegrid.svg'
@@ -255,7 +257,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'PageView',
     $langFile . 'pageView' . $title,
     $iconsDirectory . 'tx-dlf-pageview.svg'
@@ -273,7 +275,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Search',
     $langFile . 'search' . $title,
     $iconsDirectory . 'tx-dlf-search.svg'
@@ -291,7 +293,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Statistics',
     $langFile . 'statistics' . $title,
     $iconsDirectory . 'tx-dlf-statistics.svg'
@@ -309,7 +311,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'TableOfContents',
     $langFile . 'tableOfContents' . $title,
     $iconsDirectory . 'tx-dlf-tableofcontents.svg'
@@ -326,7 +328,7 @@ $GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$plugin] = $a
 );
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
-    'Dlf',
+    $extensionName,
     'Toolbox',
     $langFile . 'toolbox' . $title,
     $iconsDirectory . 'tx-dlf-toolbox.svg'
