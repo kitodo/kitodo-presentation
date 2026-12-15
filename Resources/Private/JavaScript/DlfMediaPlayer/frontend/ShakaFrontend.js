@@ -9,7 +9,6 @@ import {
   ControlPanelButton,
   FlatSeekBar,
   FullScreenButton,
-  PlaybackRateSelection,
   PresentationTimeTracker,
   VideoTrackSelection
 } from 'DlfMediaPlayer/controls';
@@ -403,7 +402,7 @@ export default class ShakaFrontend {
       overflowMenuButtons: [
         'language',
         VideoTrackSelection.register(this.env),
-        PlaybackRateSelection.register(this.env),
+        'playback_rate',
         'loop',
         'quality',
         'picture_in_picture',
