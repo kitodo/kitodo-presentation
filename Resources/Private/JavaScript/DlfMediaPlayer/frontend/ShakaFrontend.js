@@ -409,6 +409,9 @@ export default class ShakaFrontend {
         'captions',
         ...this.overflowMenuButtons,
       ],
+      ...(this.playerProperties.playbackRates !== undefined
+        ? { playbackRates: this.playerProperties.playbackRates }
+        : {}),
       addBigPlayButton: playerMode === 'video',
       fadeDelay: playerMode === 'audio'
         ? 100_000_000  // Just some large value

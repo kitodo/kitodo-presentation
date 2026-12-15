@@ -61,7 +61,7 @@ class MediaPlayerConfigViewHelper extends AbstractViewHelper
         $language = $request->getAttribute('language');
 
         // Whitelist keys to keep out stuff such as playerTranslationsFile
-        $allowedKeys = ['shareButtons', 'screenshotCaptions', 'constants', 'equalizer'];
+        $allowedKeys = ['shareButtons', 'screenshotCaptions', 'constants', 'equalizer', 'playbackRates'];
         $result = array_intersect_key($inputSettings, array_flip($allowedKeys));
 
         // Add translations
@@ -82,6 +82,15 @@ class MediaPlayerConfigViewHelper extends AbstractViewHelper
             }
 
             $result['shareButtons'][$key] = $button;
+        }
+
+        // Convert the TypoScript playbackRate values to numbers and remove their keys,
+        // for the playerProperties Objects playbackRates Array
+        if (isset($result['playbackRates']) && is_array($result['playbackRates'])) {
+            $result['playbackRates'] = array_map(
+                static fn ($rate): float => (float) $rate,
+                array_values($result['playbackRates'])
+            );
         }
 
         // Allow using (and overriding) non-numeric keys for shareButtons
