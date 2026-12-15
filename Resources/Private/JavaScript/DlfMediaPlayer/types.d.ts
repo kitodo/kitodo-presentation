@@ -78,6 +78,7 @@ namespace dlf {
 
     type PlayerConfig = {
       lang: LangDef;
+      playbackRates?: number[];
     };
 
     type PlayerAction = {
@@ -113,6 +114,7 @@ namespace dlf {
       controlElements: HTMLElement[];
       actions: Readonly<Record<string, dlf.media.PlayerAction>>;
       playerView: HTMLElement | null;
+      playbackRates?: number[];
     };
 
     /**
