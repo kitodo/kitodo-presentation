@@ -83,7 +83,7 @@
       "<rootDir>/Resources/Private/JavaScript/test-polyfills.js"
     ],
     "transform": {
-      "^.+\\.js$": "babel-jest",
+      "^.+\\.js$": ["babel-jest", {"configFile": "../Build/babel.config.js"}],
       "^.+\\.(css|less)$": "<rootDir>/Resources/Private/JavaScript/style-mock.js"
     },
     "transformIgnorePatterns": [
