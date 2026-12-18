@@ -97,6 +97,15 @@ export default class DlfMediaPlayer extends HTMLElement {
     this.videoPausedOn = null;
 
     /**
+     * The playback rate started by this player for a temporary seek gesture.
+     *
+     * @type {number | null}
+     *
+     * @private
+     */
+    this.temporaryTrickPlayRate = null;
+
+    /**
      * @type {dlf.media.Source | null}
      *
      * @private
@@ -1363,14 +1372,25 @@ export default class DlfMediaPlayer extends HTMLElement {
   ensureTrickPlay(rate) {
     if (this.player.getPlaybackRate() !== rate) {
       this.player.trickPlay(rate);
+      this.temporaryTrickPlayRate = rate;
     }
   }
 
   cancelTrickPlay() {
+    if (this.temporaryTrickPlayRate === null) {
+      return false;
+    }
+
+    if (this.player.getPlaybackRate() !== this.temporaryTrickPlayRate) {
+      this.temporaryTrickPlayRate = null;
+      return false;
+    }
+
     // This may throw, in particular, if Shaka's play rate controller is not yet
     // initialized (because the video is not yet loaded).
     try {
       this.player.cancelTrickPlay();
+      this.temporaryTrickPlayRate = null;
       return true;
     } catch (e) {
       return false;
