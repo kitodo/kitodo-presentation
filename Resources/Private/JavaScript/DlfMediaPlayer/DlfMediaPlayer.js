@@ -97,13 +97,13 @@ export default class DlfMediaPlayer extends HTMLElement {
     this.videoPausedOn = null;
 
     /**
-     * The playback rate started by this player for a temporary seek gesture.
+     * The temporary seek rate and the playback rate to restore afterwards.
      *
-     * @type {number | null}
+     * @type {{ rate: number, previousRate: number } | null}
      *
      * @private
      */
-    this.temporaryTrickPlayRate = null;
+    this.temporaryTrickPlay = null;
 
     /**
      * @type {dlf.media.Source | null}
@@ -1370,27 +1370,38 @@ export default class DlfMediaPlayer extends HTMLElement {
    * @param {number} rate
    */
   ensureTrickPlay(rate) {
-    if (this.player.getPlaybackRate() !== rate) {
+    const currentRate = this.player.getPlaybackRate();
+    if (currentRate !== rate) {
+      const previousRate = this.temporaryTrickPlay?.rate === currentRate
+        ? this.temporaryTrickPlay.previousRate
+        : currentRate;
+
       this.player.trickPlay(rate);
-      this.temporaryTrickPlayRate = rate;
+      this.temporaryTrickPlay = { rate, previousRate };
     }
   }
 
   cancelTrickPlay() {
-    if (this.temporaryTrickPlayRate === null) {
+    if (this.temporaryTrickPlay === null) {
       return false;
     }
 
-    if (this.player.getPlaybackRate() !== this.temporaryTrickPlayRate) {
-      this.temporaryTrickPlayRate = null;
+    if (this.player.getPlaybackRate() !== this.temporaryTrickPlay.rate) {
+      this.temporaryTrickPlay = null;
       return false;
     }
 
     // This may throw, in particular, if Shaka's play rate controller is not yet
     // initialized (because the video is not yet loaded).
     try {
-      this.player.cancelTrickPlay();
-      this.temporaryTrickPlayRate = null;
+      if (this.temporaryTrickPlay.previousRate === this.video.defaultPlaybackRate) {
+        this.player.cancelTrickPlay();
+      } else {
+        // Keep the selected speed without switching to trick-play media tracks.
+        this.player.trickPlay(this.temporaryTrickPlay.previousRate, false);
+      }
+
+      this.temporaryTrickPlay = null;
       return true;
     } catch (e) {
       return false;
