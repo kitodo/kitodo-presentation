@@ -13,6 +13,7 @@
 namespace Kitodo\Dlf\Common;
 
 use Kitodo\Dlf\Common\Solr\Solr;
+use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use Kitodo\Dlf\Domain\Model\Metadata;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
 use Kitodo\Dlf\Domain\Repository\MetadataRepository;
@@ -457,15 +458,13 @@ class Indexer
         $doc->configPid = $document->getPid();
         $fullText = $doc->getFullText($physicalUnit['id']);
         if (!empty($fullText)) {
-            // Read extension configuration.
-            $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::$extKey, 'files');
             // Create new Solr document.
             $updateQuery = self::$solr->service->createUpdate();
             $solrDoc = self::getSolrDocument($updateQuery, $document, $physicalUnit, $fullText);
             $solrDoc->setField(self::$solrFields['physical_id'], $physicalUnit['id']);
             $solrDoc->setField(self::$solrFields['logical_id'], $doc->smLinks['p2l'][$physicalUnit['id']] ?? []);
             $solrDoc->setField(self::$solrFields['page'], $page);
-            $useGroupsThumbnail = GeneralUtility::trimExplode(',', $extConf['useGroupsThumbnail']);
+            $useGroupsThumbnail = UseGroupsConfiguration::getInstance()->getThumbnail();
             while ($useGroupThumbnail = array_shift($useGroupsThumbnail)) {
                 if (!empty($physicalUnit['files'][$useGroupThumbnail])) {
                     $solrDoc->setField(self::$solrFields['thumbnail'], $doc->getFileLocation($physicalUnit['files'][$useGroupThumbnail]));
