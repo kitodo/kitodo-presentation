@@ -4,6 +4,8 @@ annotationServerUrl =
 general.enableInternalProxy = 0
 # cat=General; type=string; label=LLL:EXT:dlf/Resources/Private/Language/locallang_labels.xlf:config.general.userAgent
 general.userAgent = Kitodo.Presentation
+# cat=General; type=int[1-86400]; label=LLL:EXT:dlf/Resources/Private/Language/locallang_labels.xlf:config.general.timeout
+general.timeout = 30
 # cat=General; type=string; label=LLL:EXT:dlf/Resources/Private/Language/locallang_labels.xlf:config.general.urlAllowList
 # Comma-separated list of host names that the server may fetch, even if they do not resolve
 # to a public address. Wildcards such as "*.example.org" are supported. Hosts that are not
