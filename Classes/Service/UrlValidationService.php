@@ -157,6 +157,54 @@ class UrlValidationService
     }
 
     /**
+     * Check whether the given URL may be fetched server-side and get the
+     * addresses that the request has to be sent to.
+     *
+     * A host that is not listed in $allowedHosts is only allowed if all of
+     * the addresses it resolves to are public. Checking the addresses is not
+     * sufficient on its own, however: the HTTP client resolves the host name
+     * again when it connects, and the DNS server of an attacker can give a
+     * public address for the check and an internal one for the request (DNS
+     * rebinding). The request therefore has to be sent to the addresses that
+     * were checked, which are returned by this method.
+     *
+     * @access public
+     *
+     * @param string $url The URL to check
+     * @param string[] $allowedHosts Host patterns that may be fetched even if
+     *                               they do not resolve to a public address
+     * @param bool $onlyAllowedHosts Whether only the hosts in $allowedHosts
+     *                               may be fetched, so that a host is refused
+     *                               even if it resolves to a public address
+     *
+     * @return string[]|null Null if the URL must not be fetched. Otherwise the
+     *                       list of validated addresses of the host that the
+     *                       request has to be sent to, which is empty if the
+     *                       host is allow-listed or an IP address and
+     *                       therefore needs no such restriction.
+     */
+    public function getAddressesOfAllowedHost(string $url, array $allowedHosts = [], bool $onlyAllowedHosts = false): ?array
+    {
+        $host = $this->getHost($url);
+        if ($host === null) {
+            return null;
+        }
+        if ($this->isHostInAllowList($host, $allowedHosts)) {
+            return [];
+        }
+        if ($onlyAllowedHosts) {
+            return null;
+        }
+        // hosts that are not allow-listed must resolve to public addresses
+        $addresses = $this->getPublicAddresses($host);
+        if ($addresses === []) {
+            return null;
+        }
+        // an IP address is not resolved, so there is nothing to restrict
+        return $this->getIpAddress($host) !== null ? [] : $addresses;
+    }
+
+    /**
      * Check whether a hostname resolves to a public (non-reserved) address.
      *
      * @access public
@@ -167,26 +215,57 @@ class UrlValidationService
      */
     public function resolvesToPublicAddress(string $host): bool
     {
+        return $this->getPublicAddresses($host) !== [];
+    }
+
+    /**
+     * Get the addresses of a host if all of them are public (non-reserved).
+     *
+     * @access public
+     *
+     * @param string $host The hostname or IP address to check
+     *
+     * @return string[] The addresses of the host, or an empty list if the
+     *                  host cannot be resolved or if any of its addresses is
+     *                  not public
+     */
+    public function getPublicAddresses(string $host): array
+    {
         // treat the host as an IP address directly (this also covers IPv6
         // literals, with or without surrounding square brackets)
-        $candidate = ltrim($host, '[');
-        $candidate = rtrim($candidate, ']');
-        if (filter_var($candidate, FILTER_VALIDATE_IP) !== false) {
-            return $this->isPublicAddress($candidate);
+        $ipAddress = $this->getIpAddress($host);
+        if ($ipAddress !== null) {
+            return $this->isPublicAddress($ipAddress) ? [$ipAddress] : [];
         }
 
+        // Unresolvable hosts are rejected, because their addresses cannot
+        // be checked.
         $addresses = $this->resolveAddresses($host);
-        if ($addresses === []) {
-            // unresolvable hosts are rejected to prevent bypassing the
-            // check via DNS rebinding
-            return false;
-        }
         foreach ($addresses as $address) {
             if (!$this->isPublicAddress($address)) {
-                return false;
+                return [];
             }
         }
-        return true;
+        return $addresses;
+    }
+
+    /**
+     * Get the IP address that is given as a host.
+     *
+     * @access protected
+     *
+     * @param string $host The host, which is either a hostname or an IP
+     *                     address (an IPv6 address may be enclosed in square
+     *                     brackets)
+     *
+     * @return string|null The IP address without square brackets or null if
+     *                     the host is not an IP address
+     */
+    protected function getIpAddress(string $host): ?string
+    {
+        $candidate = ltrim($host, '[');
+        $candidate = rtrim($candidate, ']');
+        return filter_var($candidate, FILTER_VALIDATE_IP) !== false ? $candidate : null;
     }
 
     /**
