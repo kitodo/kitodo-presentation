@@ -1039,7 +1039,7 @@ final class IiifManifest extends AbstractDocument
      */
     private function setFileUseDownload(string $iiifId, $iiif): void
     {
-        $useGroups = $this->useGroupsConfiguration->getDownload();
+        $useGroups = $this->useGroupsConfiguration->getDownloadFile();
 
         if (!empty($useGroups)) {
             $docPdfRendering = $iiif->getRenderingUrlsForFormat('application/pdf');
