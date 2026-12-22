@@ -16,6 +16,7 @@ use Kitodo\Dlf\Controller\CollectionController;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 
 class CollectionControllerTest extends AbstractControllerTestCase
 {
@@ -67,6 +68,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         $controller = $this->setUpController(CollectionController::class, $settings);
         $request = $this->setUpRequest('list', ['tx_dlf' => ['id' => 1] ]);
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $response = $controller->processRequest($request);
         $this->assertEquals(303, $response->getStatusCode());
@@ -86,6 +88,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         $controller = $this->setUpController(CollectionController::class, $settings);
         $request = $this->setUpRequest('list', ['tx_dlf' => ['id' => 1] ]);
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $response = $controller->processRequest($request);
         $this->assertEquals(303, $response->getStatusCode());
@@ -126,7 +129,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         ];
         $templateHtml = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">{collection.label}</html>';
 
-        $actual = $this->getContentsShow($settings, $templateHtml);;
+        $actual = $this->getContentsShow($settings, $templateHtml);
         $expected = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">Test Collection</html>';
         $this->assertEquals($expected, $actual);
     }
@@ -146,7 +149,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         ];
         $templateHtml = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">{collection.label}</html>';
 
-        $actual = $this->getContentsShow($settings, $templateHtml);;
+        $actual = $this->getContentsShow($settings, $templateHtml);
         $expected = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"></html>';
         $this->assertEquals($expected, $actual);
     }
@@ -166,7 +169,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         ];
         $templateHtml = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"><f:for each="{documents.solrResults.documents}" as="page" iteration="docIterator">{page.title},</f:for></html>';
 
-        $actual = $this->getContentsShow($settings, $templateHtml);;
+        $actual = $this->getContentsShow($settings, $templateHtml);
         $expected = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">10 Keyboard pieces - Go. S. 658,</html>';
         $this->assertEquals($expected, $actual);
     }
@@ -186,7 +189,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         ];
         $templateHtml = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"><f:for each="{documents.solrResults.documents}" as="page" iteration="docIterator">{page.title},</f:for></html>';
 
-        $actual = $this->getContentsShow($settings, $templateHtml);;
+        $actual = $this->getContentsShow($settings, $templateHtml);
         $expected = '<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"></html>';
         $this->assertEquals($expected, $actual);
     }
@@ -204,6 +207,7 @@ class CollectionControllerTest extends AbstractControllerTestCase
         $controller = $this->setUpController(CollectionController::class, $settings);
         $request = $this->setUpRequest('showSorted');
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $response = $controller->processRequest($request);
         $this->assertEquals(303, $response->getStatusCode());

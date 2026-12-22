@@ -73,6 +73,10 @@
                 <source><![CDATA[No title]]></source>
                 <target><![CDATA[Kein Titel vorhanden]]></target>
             </trans-unit>
+            <trans-unit id="basket.page" approved="yes">
+                <source><![CDATA[Page]]></source>
+                <target><![CDATA[Seite]]></target>
+            </trans-unit>
             <trans-unit id="basket.no_entries" approved="yes">
                 <source><![CDATA[No entries]]></source>
                 <target><![CDATA[Keine Einträge]]></target>
@@ -621,15 +625,15 @@
                 <source><![CDATA[Add now]]></source>
                 <target><![CDATA[Jetzt hinzufügen]]></target>
             </trans-unit>
-            <trans-unit id="toolbox.pdfDownload.downloadMidi" approved="yes">
+            <trans-unit id="toolbox.fileDownload.downloadMidi" approved="yes">
                 <source><![CDATA[Download midi file]]></source>
                 <target><![CDATA[Midi Werk herunterladen]]></target>
             </trans-unit>
-            <trans-unit id="toolbox.pdfDownload.downloadScore" approved="yes">
+            <trans-unit id="toolbox.fileDownload.downloadScore" approved="yes">
                 <source><![CDATA[Download score pdf file]]></source>
                 <target><![CDATA[Notentext herunterladen]]></target>
             </trans-unit>
-            <trans-unit id="toolbox.pdfDownload.downloadWork" approved="yes">
+            <trans-unit id="toolbox.fileDownload.downloadWork" approved="yes">
                 <source><![CDATA[Download whole work]]></source>
                 <target><![CDATA[Ganzes Werk herunterladen]]></target>
             </trans-unit>

@@ -55,7 +55,7 @@ class DeleteCommand extends BaseCommand
                 'pid',
                 'p',
                 InputOption::VALUE_REQUIRED,
-                'UID of the page the document should be added to.'
+                'Page UID of the Kitodo.Presentation data folder.'
             )
             ->addOption(
                 'solr',
@@ -204,7 +204,7 @@ class DeleteCommand extends BaseCommand
         if (MathUtility::canBeInterpretedAsInteger($input->getOption('doc'))) {
             $document = $this->documentRepository->findByUid($input->getOption('doc'));
         } elseif (GeneralUtility::isValidUrl($input->getOption('doc'))) {
-            $doc = AbstractDocument::getInstance($input->getOption('doc'), ['storagePid' => $this->storagePid], true);
+            $doc = AbstractDocument::getInstance($input->getOption('doc'), ['storagePid' => $this->storagePid], true, isTrustedLocation: true);
 
             if ($doc->recordId) {
                 $document = $this->documentRepository->findOneBy(['recordId' => $doc->recordId]);

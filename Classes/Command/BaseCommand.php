@@ -80,7 +80,13 @@ class BaseCommand extends Command
      * @access protected
      * @var Library|null
      */
-    protected ?Library $owner;
+    protected ?Library $owner = null;
+
+    /**
+     * @access protected
+     * @var Library|null
+     */
+    protected ?Library $ownerOverride = null;
 
     /**
      * @access protected
@@ -94,8 +100,7 @@ class BaseCommand extends Command
         LibraryRepository $libraryRepository,
         SolrCoreRepository $solrCoreRepository,
         StructureRepository $structureRepository
-    )
-    {
+    ) {
         parent::__construct();
 
         $this->collectionRepository = $collectionRepository;
@@ -138,7 +143,7 @@ class BaseCommand extends Command
     {
         if (MathUtility::canBeInterpretedAsInteger($inputSolrId)) {
             return MathUtility::forceIntegerInRange((int) $inputSolrId, 0);
-        } else if (is_string($inputSolrId) && array_key_exists($inputSolrId, $solrCores)) {
+        } elseif (is_string($inputSolrId) && array_key_exists($inputSolrId, $solrCores)) {
             return $solrCores[$inputSolrId];
         }
         return null;
@@ -187,6 +192,7 @@ class BaseCommand extends Command
         } else {
             $this->owner = null;
         }
+        $this->ownerOverride = $this->owner;
     }
 
     /**
@@ -294,7 +300,7 @@ class BaseCommand extends Command
 
         if ($doc !== null && !empty($doc->parentHref)) {
             // find document object by record_id of parent
-            $parent = AbstractDocument::getInstance($doc->parentHref, ['storagePid' => $this->storagePid], true);
+            $parent = AbstractDocument::getInstance($doc->parentHref, ['storagePid' => $this->storagePid], true, isTrustedLocation: true);
 
             if ($parent->recordId) {
                 $parentDocument = $this->documentRepository->findOneBy(['recordId' => $parent->recordId]);
@@ -493,17 +499,20 @@ class BaseCommand extends Command
      */
     private function setNewOwner(string $owner): void
     {
+        if ($this->ownerOverride !== null) {
+            $this->owner = $this->ownerOverride;
+            return;
+        }
+
+        // Resolve metadata for each document instead of retaining the previous document's owner.
+        $owner = $owner ?: 'default';
+        $this->owner = $this->libraryRepository->findOneBy(['indexName' => $owner]);
         if (empty($this->owner)) {
-            // owner is not set but found by metadata --> take it or take default library
-            $owner = $owner ?: 'default';
-            $this->owner = $this->libraryRepository->findOneBy(['indexName' => $owner]);
-            if (empty($this->owner)) {
-                // create library
-                $this->owner = GeneralUtility::makeInstance(Library::class);
-                $this->owner->setLabel($owner);
-                $this->owner->setIndexName($owner);
-                $this->libraryRepository->add($this->owner);
-            }
+            // create library
+            $this->owner = GeneralUtility::makeInstance(Library::class);
+            $this->owner->setLabel($owner);
+            $this->owner->setIndexName($owner);
+            $this->libraryRepository->add($this->owner);
         }
     }
 }

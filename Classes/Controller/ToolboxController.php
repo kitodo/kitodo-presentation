@@ -179,7 +179,7 @@ class ToolboxController extends AbstractController
     private function getImage(int $page): array
     {
         // Get @USE value of METS fileGroup.
-        $image = $this->getFile($page, $this->useGroupsConfiguration->getImage());
+        $image = $this->getFile($page, $this->useGroupsConfiguration->getDownloadImage());
         if (isset($image['mimetype'])) {
             $fileExtension = Helper::getFileExtensionsForMimeType($image['mimetype']);
             if ($image['mimetype'] == 'image/jpg') {
@@ -312,11 +312,14 @@ class ToolboxController extends AbstractController
     }
 
     /**
-     * Renders the score tool
+     * Renders the score tool (used in template)
+     * @SuppressWarnings("PHPMD.UnusedPrivateMethod")
+     *
+     * @access private
      *
      * @return void
      */
-    public function renderScoreTool()
+    private function renderScoreTool(): void
     {
         if (
             $this->isDocMissingOrEmpty()
@@ -344,7 +347,7 @@ class ToolboxController extends AbstractController
     {
         if (
             $this->isDocMissingOrEmpty()
-            || empty($this->useGroupsConfiguration->getImage())
+            || empty($this->useGroupsConfiguration->getDownloadImage())
         ) {
             // Quit without doing anything if required variables are not set.
             return;
@@ -390,12 +393,15 @@ class ToolboxController extends AbstractController
             }
 
             $physicalStructureInfo = $this->currentDocument->physicalStructureInfo[$this->currentDocument->physicalStructure[$page]] ?? null;
+            // Iterate backwards over the file groups
+            // e.g. `MAX` is used first when configuration order is `DEFAULT,MAX`
             while ($fileGrp = @array_pop($fileGrps)) {
                 if (isset($physicalStructureInfo['files'][$fileGrp])) {
                     $fileId = $physicalStructureInfo['files'][$fileGrp];
                     if (!empty($fileId)) {
                         $file['url'] = $this->currentDocument->getDownloadLocation($fileId);
                         $file['mimetype'] = $this->currentDocument->getFileMimeType($fileId);
+                        break;
                     } else {
                         $this->logger->warning('File not found in fileGrp "' . $fileGrp . '" in Document (' . $this->document->getLocation() . ')');
                     }
@@ -486,18 +492,18 @@ class ToolboxController extends AbstractController
     }
 
     /**
-     * Renders the PDF download tool (used in template)
+     * Renders the file download tool (used in template)
      * @SuppressWarnings("PHPMD.UnusedPrivateMethod")
      *
      * @access private
      *
      * @return void
      */
-    private function renderPdfDownloadTool(): void
+    private function renderFileDownloadTool(): void
     {
         if (
             $this->isDocMissingOrEmpty()
-            || empty($this->useGroupsConfiguration->getDownload())
+            || empty($this->useGroupsConfiguration->getDownloadFile())
         ) {
             // Quit without doing anything if required variables are not set.
             return;
@@ -506,7 +512,7 @@ class ToolboxController extends AbstractController
         $this->setPage();
 
         // Get single page downloads.
-        $this->view->assign('pageLinks', $this->getPageLink());
+        $this->view->assign('pageLink', $this->getPageLink());
         // Get work download.
         $this->view->assign('workLink', $this->getWorkLink());
 
@@ -518,33 +524,33 @@ class ToolboxController extends AbstractController
      *
      * @access private
      *
-     * @return array<int, string> Link to downloadable page
+     * @return array<int, array{url: string, isPdf: bool}> Link to downloadable page with its PDF flag
      */
     private function getPageLink(): array
     {
-        $firstPageLink = '';
-        $secondPageLink = '';
-        $pageLinkArray = [];
+        $firstPage = [];
+        $secondPage = [];
         $pageNumber = $this->requestData['page'] ?? 0;
-        $useGroups = $this->useGroupsConfiguration->getDownload();
-        $physicalStructure = $this->currentDocument->physicalStructure;
-        $physicalStructureInfo = $this->currentDocument->physicalStructureInfo;
+        $useGroups = $this->useGroupsConfiguration->getDownloadFile();
+        $currentDocument = $this->currentDocument;
+        $physicalStructure = $currentDocument->physicalStructure;
+        $physicalStructureInfo = $currentDocument->physicalStructureInfo;
         // Get image link.
         while ($useGroup = array_shift($useGroups)) {
             if (!empty($physicalStructure)) {
                 $firstFile = $physicalStructureInfo[$physicalStructure[$pageNumber]]['files'][$useGroup] ?? '';
                 if (!empty($firstFile)) {
-                    $firstPageLink = $this->currentDocument->getFileLocation($firstFile);
+                    $firstPage = $this->getFileInfo($firstFile);
                     // Get second page, too, if double page view is activated.
                     if (
                         $this->requestData['double']
-                        && $pageNumber < $this->currentDocument->numPages
+                        && $pageNumber < $currentDocument->numPages
                     ) {
                         $nextPage = $pageNumber + 1;
                         if (array_key_exists($nextPage, $physicalStructure)) {
                             $secondFile = $physicalStructureInfo[$physicalStructure[$nextPage]]['files'][$useGroup] ?? '';
                             if (!empty($secondFile)) {
-                                $secondPageLink = $this->currentDocument->getFileLocation($secondFile);
+                                $secondPage = $this->getFileInfo($secondFile);
                             }
                         }
                     }
@@ -552,20 +558,17 @@ class ToolboxController extends AbstractController
                 }
             }
         }
-        if (
-            empty($firstPageLink)
-            && empty($secondPageLink)
-        ) {
-            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownload'] . '"');
+
+        if (empty($firstPage)) {
+            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownloadFile'] . '"');
+            return [];
         }
 
-        if (!empty($firstPageLink)) {
-            $pageLinkArray[0] = $firstPageLink;
+        $pageLink = [$firstPage];
+        if (!empty($secondPage)) {
+            $pageLink[1] = $secondPage;
         }
-        if (!empty($secondPageLink)) {
-            $pageLinkArray[1] = $secondPageLink;
-        }
-        return $pageLinkArray;
+        return $pageLink;
     }
 
     /**
@@ -573,32 +576,53 @@ class ToolboxController extends AbstractController
      *
      * @access private
      *
-     * @return string Link to downloadable work
+     * @return array{}|array{url: string, isPdf: bool} Download link with its PDF flag
      */
-    private function getWorkLink(): string
+    private function getWorkLink(): array
     {
-        $workLink = '';
-        $useGroups = $this->useGroupsConfiguration->getDownload();
+        $workLink = [];
+        $useGroups = $this->useGroupsConfiguration->getDownloadFile();
+        $currentDocument = $this->currentDocument;
+        $physicalStructure = $currentDocument->physicalStructure;
+        $physicalStructureInfo = $currentDocument->physicalStructureInfo;
         // Get work link.
         while ($useGroup = array_shift($useGroups)) {
-            if (!empty($this->currentDocument->physicalStructure)) {
-                $fileGroupDownload = $this->currentDocument->physicalStructureInfo[$this->currentDocument->physicalStructure[0]]['files'][$useGroup] ?? [];
-                if (!empty($fileGroupDownload)) {
-                    $workLink = $this->currentDocument->getFileLocation($fileGroupDownload);
+            if (!empty($physicalStructure)) {
+                $file = $physicalStructureInfo[$physicalStructure[0]]['files'][$useGroup] ?? '';
+                if (!empty($file)) {
+                    $workLink = $this->getFileInfo($file);
                     break;
                 } else {
-                    $details = $this->currentDocument->getLogicalStructure($this->currentDocument->getToplevelId());
+                    $details = $currentDocument->getLogicalStructure($currentDocument->getToplevelId());
                     if (!empty($details['files'][$useGroup])) {
-                        $workLink = $this->currentDocument->getFileLocation($details['files'][$useGroup]);
+                        $workLink = $this->getFileInfo($details['files'][$useGroup]);
                         break;
                     }
                 }
             }
         }
         if (empty($workLink)) {
-            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownload'] . '"');
+            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownloadFile'] . '"');
         }
         return $workLink;
+    }
+
+
+    /**
+     * Get file info for given file id.
+     *
+     * @access private
+     *
+     * @param string $id
+     *
+     * @return array{url: string, isPdf: bool}
+     */
+    private function getFileInfo(string $id): array
+    {
+        return [
+            'url' => $this->currentDocument->getFileLocation($id),
+            'isPdf' => $this->currentDocument->getFileMimeType($id) === 'application/pdf',
+        ];
     }
 
     /**

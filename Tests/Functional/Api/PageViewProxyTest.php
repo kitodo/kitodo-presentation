@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
@@ -66,7 +67,7 @@ class PageViewProxyTest extends FunctionalTestCase
         // Try to invoke the middleware directly when the test intends to target it,
         // because the test framework doesn't run the middleware pipeline.
         // Create a noop handler that returns 404 if middleware delegates
-        $handler = new class implements RequestHandlerInterface {
+        $handler = new class () implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
                 return GeneralUtility::makeInstance(Response::class)->withStatus(404);
@@ -112,7 +113,8 @@ class PageViewProxyTest extends FunctionalTestCase
     public function canAccessPageWithUrlHash(): void
     {
         $targetUrl = 'http://web:8001/Tests/Fixtures/PageViewProxy/test.txt';
-        $uHash = GeneralUtility::hmac($targetUrl, 'PageViewProxy');
+        $hashService = GeneralUtility::makeInstance(HashService::class);
+        $uHash = $hashService->hmac($targetUrl, 'PageViewProxy');
 
         $response = $this->queryProxy([
             'url' => $targetUrl,
@@ -127,7 +129,8 @@ class PageViewProxyTest extends FunctionalTestCase
     public function cannotSendPostRequest(): void
     {
         $targetUrl = 'http://web:8001/Tests/Fixtures/PageViewProxy/test.txt';
-        $uHash = GeneralUtility::hmac($targetUrl, 'PageViewProxy');
+        $hashService = GeneralUtility::makeInstance(HashService::class);
+        $uHash = $hashService->hmac($targetUrl, 'PageViewProxy');
 
         $response = $this->queryProxy([
             'url' => $targetUrl,
@@ -141,7 +144,8 @@ class PageViewProxyTest extends FunctionalTestCase
     public function sendsUserAgentToTarget(): void
     {
         $targetUrl = 'http://web:8001/Tests/Fixtures/PageViewProxy/echo_user_agent.php';
-        $uHash = GeneralUtility::hmac($targetUrl, 'PageViewProxy');
+        $hashService = GeneralUtility::makeInstance(HashService::class);
+        $uHash = $hashService->hmac($targetUrl, 'PageViewProxy');
 
         $response = $this->queryProxy([
             'url' => $targetUrl,
@@ -197,7 +201,8 @@ class PageViewProxyTest extends FunctionalTestCase
     public function canAccessUrlWithUrlHashUsingHead(): void
     {
         $targetUrl = 'http://web:8001/Tests/Fixtures/PageViewProxy/test.txt';
-        $uHash = GeneralUtility::hmac($targetUrl, 'PageViewProxy');
+        $hashService = GeneralUtility::makeInstance(HashService::class);
+        $uHash = $hashService->hmac($targetUrl, 'PageViewProxy');
 
         $response = $this->queryProxy([
             'url' => $targetUrl,

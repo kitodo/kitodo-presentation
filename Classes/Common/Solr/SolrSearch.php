@@ -115,8 +115,7 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
         array $searchParams = [],
         ?QueryResultInterface $listedMetadata = null,
         ?QueryResultInterface $indexedMetadata = null
-    )
-    {
+    ) {
         $this->documentRepository = $documentRepository;
         $this->collections = $collections;
         $this->settings = $settings;
@@ -226,7 +225,7 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
     public function offsetExists($offset): bool
     {
         $idx = $this->result['document_keys'][$offset] ?? null;
-        return isset($this->result['documents'][$idx]);
+        return $idx !== null && isset($this->result['documents'][$idx]);
     }
 
     /**
@@ -242,7 +241,7 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
     public function offsetGet($offset)
     {
         $idx = $this->result['document_keys'][$offset] ?? null;
-        $document = $this->result['documents'][$idx] ?? null;
+        $document = $idx !== null ? ($this->result['documents'][$idx] ?? null) : null;
 
         if ($document !== null) {
             // It may happen that a Solr group only includes non-toplevel results,
@@ -381,7 +380,7 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
         // replace array_values with for each to trigger the title check
         // its necessary to get the title of the parent/grandparent/... if empty
         // and to set the title of the document
-        foreach ($this->result['documents'] as $document) {
+        foreach ($this as $document) {
             $documents[] = $document;
         }
 

@@ -440,11 +440,11 @@
             <trans-unit id="tx_dlf_toolbox.modeldownloadtool">
                 <source>Model Download</source>
             </trans-unit>
-			<trans-unit id="tx_dlf_toolbox.multiviewaddsourcetool">
-				<source>Add Multiview Source</source>
-			</trans-unit>
-            <trans-unit id="tx_dlf_toolbox.pdfdownloadtool">
-                <source>PDF Download</source>
+            <trans-unit id="tx_dlf_toolbox.multiviewaddsourcetool">
+                <source>Add Multiview Source</source>
+            </trans-unit>
+            <trans-unit id="tx_dlf_toolbox.filedownloadtool">
+                <source>File Download</source>
             </trans-unit>
             <trans-unit id="tx_dlf_toolbox.searchindocumenttool">
                 <source>Search in Document</source>
@@ -503,6 +503,9 @@
             <trans-unit id="config.general.userAgent">
                 <source>DLF User-Agent: (default is "Kitodo.Presentation")</source>
             </trans-unit>
+            <trans-unit id="config.general.urlAllowList">
+                <source>Hosts that may be fetched by the server: Comma-separated list of host names that the server may fetch, even if they do not resolve to a public address. Wildcards such as "*.example.org" are supported. Hosts that are not listed here must resolve to a public address, so that documents cannot make the server fetch resources from internal services.</source>
+            </trans-unit>
             <trans-unit id="config.general.forceAbsoluteUrlHttps">
                 <source>Use HTTPS for absolute links?: requires a valid Entry Point with "https://..." in Site Configuration (default is "FALSE")</source>
             </trans-unit>
@@ -511,6 +514,9 @@
             </trans-unit>
             <trans-unit id="config.general.failCacheLifetime">
                 <source>Cache lifetime for failed document loads (seconds): Remember URLs that cannot be loaded as METS / IIIF for this many seconds so they are not fetched over the network again on every request. A value of 0 uses the default of 300 seconds.</source>
+            </trans-unit>
+            <trans-unit id="config.general.maxRemoteFileSize">
+                <source>Maximum size of a remote file (bytes): Documents and other resources are not loaded from URLs that exceed this size, so that oversized files (e.g. operating system images) cannot exhaust the server's memory. A value of 0 disables the limit. (default is "104857600", i.e. 100 MiB)</source>
             </trans-unit>
             <trans-unit id="config.general.publishNewCollections">
                 <source>Publish new collections?: Should new collections automatically be published in the OAI-PMH interface? (default is "TRUE")</source>
@@ -524,29 +530,38 @@
             <trans-unit id="config.general.requiredMetadataFields">
                 <source>Metadata fields required for indexing documents</source>
             </trans-unit>
+            <trans-unit id="config.files.useGroupsDisplayImage">
+                <source>Display image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
+            </trans-unit>
+            <trans-unit id="config.files.useGroupsDownloadImage">
+                <source>Download image filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
+            </trans-unit>
             <trans-unit id="config.files.useGroupsImage">
-                <source>Page file use groups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX")</source>
+                <source>Page filegroups: comma-separated list of @USE attribute values ordered by increasing size (default is "DEFAULT,MAX") (will be removed in Kitodo.Presentation 9.0.0, please use "Display image filegroups" and "Download image filegroups" instead)</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsThumbnail">
-                <source>Thumbnail file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "THUMBS")</source>
+                <source>Thumbnail filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "THUMBS")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsDownload">
-                <source>Download file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD")</source>
+                <source>Download filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD") (will be removed in Kitodo.Presentation 9.0.0, please use "Download file filegroups" instead (config.files.useGroupsDownloadFile))</source>
+            </trans-unit>
+            <trans-unit id="config.files.useGroupsDownloadFile">
+                <source>Download file filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DOWNLOAD")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsFulltext">
-                <source>Fulltext file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "FULLTEXT")</source>
+                <source>Fulltext filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "FULLTEXT")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsAudio">
-                <source>Audio file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "AUDIO")</source>
+                <source>Audio filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "AUDIO")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsVideo">
-                <source>Video file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "VIDEO,DEFAULT")</source>
+                <source>Video filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "VIDEO,DEFAULT")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsWaveform">
-                <source>Waveform file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "WAVEFORM")</source>
+                <source>Waveform filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "WAVEFORM")</source>
             </trans-unit>
             <trans-unit id="config.files.useGroupsModel">
-                <source>Model file use groups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DEFAULT")</source>
+                <source>3d model filegroups: comma-separated list of @USE attribute values ordered by decreasing priority (default is "DEFAULT")</source>
             </trans-unit>
             <trans-unit id="config.iiif.indexAnnotations">
                 <source>Handle IIIF annotations with motivation "painting" as fulltext?: Handling annotations as fulltexts means they are ided (default is "FALSE")</source>

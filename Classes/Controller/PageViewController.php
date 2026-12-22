@@ -18,7 +18,6 @@ use Kitodo\Dlf\Common\IiifManifest;
 use Kitodo\Dlf\Common\MetsDocument;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\RedirectResponse;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use Ubl\Iiif\Presentation\Common\Model\Resources\CanvasInterface;
 use Ubl\Iiif\Presentation\Common\Model\Resources\ManifestInterface;
@@ -413,11 +412,10 @@ class PageViewController extends AbstractController
     {
         $image = [];
         // Get @USE value of METS fileGrp.
-        $useGroups = $this->useGroupsConfiguration->getImage();
-        // Reverse the order of the image groups
+        $useGroups = $this->useGroupsConfiguration->getDisplayImage();
+        // Iterate backwards over the image groups
         // e.g. `MAX` is used first when configuration order is `DEFAULT,MAX`
-        $useGroups = array_reverse($useGroups);
-        foreach ($useGroups as $useGroup) {
+        while ($useGroup = @array_pop($useGroups)) {
             // Get file info for the specific page and file group
             $file = $this->fetchFileInfo($page, $useGroup, $specificDoc);
 
@@ -437,7 +435,7 @@ class PageViewController extends AbstractController
         }
 
         if (empty($image)) {
-            $this->logger->warning('No image file found for page "' . $page . '" in fileGrps "' . ($this->extConf['files']['useGroupsImage'] ?? '') . '"');
+            $this->logger->warning('No image file found for page "' . $page . '" in fileGrps "' . ($this->extConf['files']['useGroupsDisplayImage'] ?? '') . '"');
         }
         return $image;
     }

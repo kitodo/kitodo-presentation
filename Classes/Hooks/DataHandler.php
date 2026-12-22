@@ -128,7 +128,7 @@ class DataHandler implements LoggerAwareInterface
                     ->from($table)
                     ->where(
                         $queryBuilder->expr()->eq($table . '.uid', (int) $id),
-                        Helper::whereExpression($table)
+                        ...Helper::whereExpression($table)
                     )
                     ->setMaxResults(1)
                     ->executeQuery();
@@ -154,7 +154,7 @@ class DataHandler implements LoggerAwareInterface
                     ->from($table)
                     ->where(
                         $queryBuilder->expr()->eq($table . '.uid', (int) $id),
-                        Helper::whereExpression($table)
+                        ...Helper::whereExpression($table)
                     )
                     ->setMaxResults(1)
                     ->executeQuery();
@@ -335,7 +335,7 @@ class DataHandler implements LoggerAwareInterface
             $this->logger->error('Document with UID ' . $id . ' not found in repository');
             return;
         }
-        $doc = AbstractDocument::getInstance($document->getLocation(), ['storagePid' => $document->getPid()], true);
+        $doc = AbstractDocument::getInstance($document->getLocation(), ['storagePid' => $document->getPid()], true, isTrustedLocation: true);
         if ($doc !== null) {
             $document->setCurrentDocument($doc);
             Indexer::add($document, $documentRepository);

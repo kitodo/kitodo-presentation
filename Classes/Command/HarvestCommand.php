@@ -63,7 +63,7 @@ class HarvestCommand extends BaseCommand
                 'pid',
                 'p',
                 InputOption::VALUE_REQUIRED,
-                'UID of the page the documents should be added to.'
+                'Page UID of the Kitodo.Presentation data folder.'
             )
             ->addOption(
                 'solr',
@@ -143,7 +143,7 @@ class HarvestCommand extends BaseCommand
         if ($this->owner) {
             $baseUrl = $this->owner->getOaiBase();
         } else {
-            $io->error('Required parameter --lib|-l is not a valid UID.');
+            $io->error('Required parameter --owner|-o is not a valid UID.');
             return Command::FAILURE;
         }
         if (!GeneralUtility::isValidUrl($baseUrl)) {
@@ -203,7 +203,7 @@ class HarvestCommand extends BaseCommand
             $docLocation = $baseLocation . http_build_query($params);
             // ...index the document...
             $document = null;
-            $doc = AbstractDocument::getInstance($docLocation, ['storagePid' => $this->storagePid], true);
+            $doc = AbstractDocument::getInstance($docLocation, ['storagePid' => $this->storagePid], true, isTrustedLocation: true);
 
             if ($doc === null) {
                 $io->warning('WARNING: Document "' . $docLocation . '" could not be loaded. Skip to next document.');

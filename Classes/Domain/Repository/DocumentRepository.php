@@ -95,7 +95,7 @@ class DocumentRepository extends AbstractRepository
         }
 
         if ($document !== null && $doc === null) {
-            $doc = AbstractDocument::getInstance($document->getLocation());
+            $doc = AbstractDocument::getInstance($document->getLocation(), isTrustedLocation: true);
         }
 
         if ($doc !== null) {
@@ -593,10 +593,11 @@ class DocumentRepository extends AbstractRepository
 
         /** @var Document $doc */
         foreach ($result as $doc) {
+            $uid = $doc->getStructure()?->getUid();
             $resArray = [
                 'uid' => $doc->getUid(),
                 'title' => $doc->getTitle(),
-                'structure' => $documentStructures[$doc->getStructure()?->getUid()] ?? null,
+                'structure' => $uid !== null ? ($documentStructures[$uid] ?? null) : null,
                 'thumbnail' => $doc->getThumbnail(),
                 'volumeSorting' => $doc->getVolumeSorting(),
                 'metsOrderlabel' => $doc->getMetsOrderlabel(),
@@ -648,8 +649,7 @@ class DocumentRepository extends AbstractRepository
         array $searchParams,
         ?QueryResultInterface $listedMetadata = null,
         ?QueryResultInterface $indexedMetadata = null
-    ): SolrSearch
-    {
+    ): SolrSearch {
         return $this->findSolr([$collection], $settings, $searchParams, $listedMetadata, $indexedMetadata);
     }
 
@@ -672,8 +672,7 @@ class DocumentRepository extends AbstractRepository
         array $searchParams,
         ?QueryResultInterface $listedMetadata = null,
         ?QueryResultInterface $indexedMetadata = null
-    ): SolrSearch
-    {
+    ): SolrSearch {
         return $this->findSolr($collections, $settings, $searchParams, $listedMetadata, $indexedMetadata);
     }
 
@@ -694,8 +693,7 @@ class DocumentRepository extends AbstractRepository
         array $searchParams,
         ?QueryResultInterface $listedMetadata = null,
         ?QueryResultInterface $indexedMetadata = null
-    ): SolrSearch
-    {
+    ): SolrSearch {
         return $this->findSolr([], $settings, $searchParams, $listedMetadata, $indexedMetadata);
     }
 
@@ -718,8 +716,7 @@ class DocumentRepository extends AbstractRepository
         array $searchParams,
         ?QueryResultInterface $listedMetadata = null,
         ?QueryResultInterface $indexedMetadata = null
-    ): SolrSearch
-    {
+    ): SolrSearch {
         // set settings global inside this repository
         // (may be necessary when SolrSearch calls back)
         $this->settings = $settings;
