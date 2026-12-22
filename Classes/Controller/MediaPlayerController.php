@@ -87,7 +87,7 @@ class MediaPlayerController extends AbstractController
         // Get waveform file use groups
         $waveformUseGroups = $this->useGroupsConfiguration->getWaveform();
         // Get image file use groups
-        $imageUseGroups = $this->useGroupsConfiguration->getImage();
+        $imageUseGroups = $this->useGroupsConfiguration->getDisplayImage();
 
         // Collect audio/video-media file source URLs
         // TODO: This is for multiple sources (MPD, HLS, MP3, ...) - revisit, make sure it's ordered by preference!

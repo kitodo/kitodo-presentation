@@ -23,12 +23,10 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
-use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Pagination\PaginationInterface;
 use TYPO3\CMS\Core\Pagination\PaginatorInterface;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
-use TYPO3\CMS\Core\Resource\Exception\InvalidFileException;
 use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -334,7 +332,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
                 [
                     'middleware' => 'dlf/page-view-proxy',
                     'url' => $url,
-                    'uHash' => GeneralUtility::hmac($url, 'PageViewProxy')
+                    'uHash' => $this->hashService->hmac($url, 'PageViewProxy')
                 ]
             )
             ->build();
@@ -361,7 +359,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      */
     protected function isDocMissingOrEmpty(): bool
     {
-        return $this->isDocMissing() || $this->document->getCurrentDocument()->numPages < 1;
+        return $this->isDocMissing() || $this->document->getCurrentDocument()->getTotalPages() < 1;
     }
 
     /**
@@ -674,7 +672,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
             $this->requestData['page'] = 1;
         }
 
-        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->numPages, 1);
+        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->getTotalPages(), 1);
     }
 
     /**
@@ -852,12 +850,15 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      * @access protected
      *
      * @param string $documentUrl The document's URL
+     * @param bool $isTrustedLocation Whether the URL originates from a trusted
+     *                               source (the configuration) instead of
+     *                               user input
      *
      * @return ?AbstractDocument
      */
-    protected function getDocumentByUrl(string $documentUrl): ?AbstractDocument
+    protected function getDocumentByUrl(string $documentUrl, bool $isTrustedLocation = false): ?AbstractDocument
     {
-        $doc = Helper::getDocumentInstance($documentUrl, $this->settings);
+        $doc = Helper::getDocumentInstance($documentUrl, $this->settings, $isTrustedLocation);
         if ($doc !== null) {
             $this->buildMultiViewDocuments($documentUrl, $doc);
 
