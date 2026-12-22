@@ -69,14 +69,19 @@ class DocumentRepository extends AbstractRepository
     {
         $doc = null;
         $document = null;
+        // Whether the document was looked up in the database by its UID or
+        // record identifier, so that its location is a stored one.
+        $isStoredDocument = false;
 
         if (isset($parameters['id']) && MathUtility::canBeInterpretedAsInteger($parameters['id'])) {
 
             $document = $this->findByUid((int) $parameters['id']);
+            $isStoredDocument = true;
 
         } elseif (isset($parameters['recordId'])) {
 
             $document = $this->findOneBy(['recordId' => $parameters['recordId']]);
+            $isStoredDocument = true;
 
         } elseif (isset($parameters['location']) && GeneralUtility::isValidUrl($parameters['location'])) {
 
@@ -94,7 +99,12 @@ class DocumentRepository extends AbstractRepository
 
         }
 
-        if ($document !== null && $doc === null) {
+        // Only the location of a stored document is trusted. A location that
+        // was given as a parameter has already been tried above as an
+        // untrusted location, and must not be fetched again as a trusted one
+        // if that failed or was refused: otherwise the host check, which
+        // prevents server-side request forgery, could be bypassed.
+        if ($document !== null && $doc === null && $isStoredDocument) {
             $doc = AbstractDocument::getInstance($document->getLocation(), isTrustedLocation: true);
         }
 
