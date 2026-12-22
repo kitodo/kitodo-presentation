@@ -35,6 +35,9 @@ class PageGridController extends AbstractController
      */
     public function mainAction(): ResponseInterface
     {
+        $placeholder = $this->getFileSetting('placeholder', 'image');
+        $this->view->assign('placeholder', $placeholder !== '' ? $placeholder : 'EXT:dlf/Resources/Public/Images/PageGridPlaceholder.jpg');
+
         $this->loadDocument();
         if (
             $this->isDocMissingOrEmpty()
