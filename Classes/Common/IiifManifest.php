@@ -348,23 +348,28 @@ final class IiifManifest extends AbstractDocument
     public function getFileMimeType(string $id): string
     {
         $fileResource = $this->iiif->getContainedResourceById($id);
-        if ($fileResource instanceof CanvasInterface) {
-            $format = "application/vnd.kitodo.iiif";
-        } elseif ($fileResource instanceof AnnotationInterface) {
-            $format = "application/vnd.kitodo.iiif";
-        } elseif ($fileResource instanceof ContentResourceInterface) {
-            if ($fileResource->isText() || $fileResource->isImage() && ($fileResource->getSingleService() == null || !($fileResource->getSingleService() instanceof AbstractImageService))) {
-                // Support static images without an image service
-                return $fileResource->getFormat();
-            }
-            $format = "application/vnd.kitodo.iiif";
-        } elseif ($fileResource instanceof AbstractImageService) {
-            $format = "application/vnd.kitodo.iiif";
-        } else {
-            // Assumptions: this can only be the thumbnail and the thumbnail is a jpeg - TODO determine mimetype
-            $format = "image/jpeg";
+        if (
+            $fileResource instanceof ContentResourceInterface
+            && ($fileResource->isText() || ($fileResource->isImage() && (
+                $fileResource->getSingleService() === null
+                || !($fileResource->getSingleService() instanceof AbstractImageService)
+            )))
+        ) {
+            // Support static images without an image service
+            return $fileResource->getFormat();
         }
-        return $format;
+
+        if (
+            $fileResource instanceof CanvasInterface
+            || $fileResource instanceof AnnotationInterface
+            || $fileResource instanceof ContentResourceInterface
+            || $fileResource instanceof AbstractImageService
+        ) {
+            return "application/vnd.kitodo.iiif";
+        }
+
+        // Assumptions: this can only be the thumbnail and the thumbnail is a jpeg - TODO determine mimetype
+        return "image/jpeg";
     }
 
     /**
