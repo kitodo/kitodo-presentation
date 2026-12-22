@@ -13,18 +13,6 @@ parameters:
     -
       message: '#Parameter \#1 \$separator of function explode expects non-empty-string, string given\.#'
       path: ../Classes/Controller/ToolboxController.php
-    -
-      message: '#PHPDoc tag @var for variable \$action contains unknown class TYPO3\\CMS\\Scheduler\\Task\\Enumeration\\Action\.#'
-      path: ../Classes/Task/BaseAdditionalFieldProvider.php
-    -
-      message: '#Access to constant EDIT on an unknown class TYPO3\\CMS\\Scheduler\\Task\\Enumeration\\Action\.#'
-      path: ../Classes/Task/BaseAdditionalFieldProvider.php
-    -
-      message: '#Call to method equals\(\) on an unknown class TYPO3\\CMS\\Scheduler\\Task\\Enumeration\\Action\.#'
-      path: ../Classes/Task/BaseAdditionalFieldProvider.php
-    -
-      message: '#PHPDoc tag \@var with type TYPO3\\CMS\\Scheduler\\Task\\Enumeration\\Action is not subtype of native type TYPO3\\CMS\\Scheduler\\SchedulerManagementAction\.#'
-      path: ../Classes/Task/BaseAdditionalFieldProvider.php
   level: 7
   paths:
     - ../Classes
