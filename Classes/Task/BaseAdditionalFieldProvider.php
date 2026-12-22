@@ -353,9 +353,6 @@ class BaseAdditionalFieldProvider implements AdditionalFieldProviderInterface
     /**
      * Return whether the current action is an edit action.
      *
-     * Between Typo3 v12 and v13 the action type has changed from a custom Typo3 class to an PHP enum, see:
-     * https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.0/Breaking-101129-ConvertActionToNativeEnum.html
-     *
      * @access protected
      *
      * @param SchedulerModuleController $schedulerModule scheduler module
@@ -364,15 +361,8 @@ class BaseAdditionalFieldProvider implements AdditionalFieldProviderInterface
      */
     protected function isEditAction(SchedulerModuleController $schedulerModule): bool
     {
-        $typo3Version = (new Typo3Version())->getMajorVersion();
-        if ($typo3Version == 12) {
-            /** @var Action $action */
-            $action = $schedulerModule->getCurrentAction();
-            return $action->equals(Action::EDIT);
-        } else {
-            /** @var SchedulerManagementAction $action */
-            $action = $schedulerModule->getCurrentAction();
-            return $action === SchedulerManagementAction::EDIT;
-        }
+        /** @var SchedulerManagementAction $action */
+        $action = $schedulerModule->getCurrentAction();
+        return $action === SchedulerManagementAction::EDIT;
     }
 }

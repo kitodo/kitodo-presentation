@@ -23,12 +23,11 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
-use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Pagination\PaginationInterface;
 use TYPO3\CMS\Core\Pagination\PaginatorInterface;
 use TYPO3\CMS\Core\Pagination\SimplePagination;
-use TYPO3\CMS\Core\Resource\Exception\InvalidFileException;
+use TYPO3\CMS\Core\Resource\FileRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
@@ -67,6 +66,24 @@ abstract class AbstractController extends ActionController implements LoggerAwar
     public function injectDocumentRepository(DocumentRepository $documentRepository): void
     {
         $this->documentRepository = $documentRepository;
+    }
+
+    /**
+     * @access protected
+     * @var FileRepository
+     */
+    protected FileRepository $fileRepository;
+
+    /**
+     * @access public
+     *
+     * @param FileRepository $fileRepository
+     *
+     * @return void
+     */
+    public function injectFileRepository(FileRepository $fileRepository): void
+    {
+        $this->fileRepository = $fileRepository;
     }
 
     /**
@@ -315,7 +332,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
                 [
                     'middleware' => 'dlf/page-view-proxy',
                     'url' => $url,
-                    'uHash' => GeneralUtility::hmac($url, 'PageViewProxy')
+                    'uHash' => $this->hashService->hmac($url, 'PageViewProxy')
                 ]
             )
             ->build();
@@ -342,7 +359,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      */
     protected function isDocMissingOrEmpty(): bool
     {
-        return $this->isDocMissing() || $this->document->getCurrentDocument()->numPages < 1;
+        return $this->isDocMissing() || $this->document->getCurrentDocument()->getTotalPages() < 1;
     }
 
     /**
@@ -598,6 +615,30 @@ abstract class AbstractController extends ActionController implements LoggerAwar
     }
 
     /**
+     * Resolves a file selected in a FlexForm field of type "file" of the current content element.
+     *
+     * @access protected
+     *
+     * @param string $setting name of the setting holding the FlexForm field
+     * @param string $referenceFieldName "fieldname" of the file reference as defined in the FlexForm's "foreign_match_fields"
+     *
+     * @return string "t3://file" link of the referenced file, the setting value or an empty string
+     */
+    protected function getFileSetting(string $setting, string $referenceFieldName): string
+    {
+        $contentData = $this->request->getAttribute('currentContentObject')->data ?? [];
+        $contentUid = (int) ($contentData['_LOCALIZED_UID'] ?? $contentData['uid'] ?? 0);
+        if ($contentUid > 0) {
+            $fileReferences = $this->fileRepository->findByRelation('tt_content', $referenceFieldName, $contentUid);
+            if (!empty($fileReferences)) {
+                return 't3://file?uid=' . $fileReferences[0]->getOriginalFile()->getUid();
+            }
+        }
+        $value = (string) ($this->settings[$setting] ?? '');
+        return MathUtility::canBeInterpretedAsInteger($value) ? '' : $value;
+    }
+
+    /**
      * Sets page value.
      *
      * @access protected
@@ -631,7 +672,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
             $this->requestData['page'] = 1;
         }
 
-        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->numPages, 1);
+        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->getTotalPages(), 1);
     }
 
     /**
@@ -809,12 +850,15 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      * @access protected
      *
      * @param string $documentUrl The document's URL
+     * @param bool $isTrustedLocation Whether the URL originates from a trusted
+     *                               source (the configuration) instead of
+     *                               user input
      *
      * @return ?AbstractDocument
      */
-    protected function getDocumentByUrl(string $documentUrl): ?AbstractDocument
+    protected function getDocumentByUrl(string $documentUrl, bool $isTrustedLocation = false): ?AbstractDocument
     {
-        $doc = Helper::getDocumentInstance($documentUrl, $this->settings);
+        $doc = Helper::getDocumentInstance($documentUrl, $this->settings, $isTrustedLocation);
         if ($doc !== null) {
             $this->buildMultiViewDocuments($documentUrl, $doc);
 

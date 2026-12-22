@@ -16,9 +16,9 @@
     <f:debug title="all">{_all}</f:debug>
 </f:if>
 
-<f:if condition="{settings.stylesheet}">
+<f:if condition="{stylesheet}">
     <f:then>
-        <?xml-stylesheet type="text/xsl" href="{f:uri.typolink(parameter:'{settings.stylesheet}', absolute:'1')}"?>
+        <?xml-stylesheet type="text/xsl" href="{f:uri.typolink(parameter:'{stylesheet}', absolute:'1')}"?>
     </f:then>
     <f:else>
         <?xml-stylesheet type="text/xsl" href="{f:uri.resource(path:'Stylesheets/OaiPmh.xsl', absolute:'1')}"?>
