@@ -51,6 +51,29 @@ These may contain placeholders that substitute timecode or metadata information.
      :Description:
          Fractional part of seconds elapsed (two or three digit, leading zeros)
 
+Playback rates
+==============
+
+Optionally configure the playback rates shown by the Shaka Player. 
+If ``playbackRates`` is omitted, Shaka Player uses its defaults. 
+Shaka Player accepts any positive decimal values from 0.1 to 10 (speaking 0.1x to 10x speed).
+
+.. code-block:: typoscript
+
+   plugin.tx_dlf_mediaplayer.settings.playbackRates {
+     0 = 0.1
+     1 = 0.25
+     2 = 0.5
+     3 = 1
+     4 = 1.25
+     5 = 1.5
+     6 = 2
+     7 = 4
+     8 = 6
+     9 = 8
+     10 = 10
+   }
+
 Commented Example
 =================
 
@@ -65,6 +88,19 @@ For information on equalizer configuration, see :ref:`the equalizer subpage <eq_
        playerTranslations {
          // Language file of player localization strings without language prefix
          baseFile = EXT:dlf/Resources/Private/Language/locallang_media.xlf
+       }
+
+       // Setup the Mediaplayer Playback speed rates
+       playbackRates {
+         0 = 0.25
+         1 = 0.5
+         2 = 0.75
+         3 = 1
+         4 = 1.25
+         5 = 1.5
+         6 = 1.75
+         7 = 2
+         8 = 4
        }
 
        // Share buttons to be shown in bookmark modal

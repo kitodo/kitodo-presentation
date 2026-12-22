@@ -286,6 +286,7 @@ export default class DlfMediaPlayer extends HTMLElement {
       controlElements,
       actions: this.actions,
       playerView: this.playerView,
+      playbackRates: config.playbackRates,
     });
 
     const posterUrl = this.getAttribute('poster');
