@@ -34,9 +34,9 @@ any change.
 - A single test file is passed as the last argument, extra PHPUnit options
   with `-e`:
   `Build/Test/runTests.sh -s functional -e "--filter canGetLogicalStructure" Tests/Functional/Common/MetsDocumentTest.php`
-- `composer phpstan` always uses `.github/phpstan_13.4.neon`. After installing
-  against TYPO3 14.3, run
-  `vendor/bin/phpstan --configuration=.github/phpstan_14.3.neon` instead.
+- `composer phpstan` always uses `.github/phpstan_14.3.neon`. After installing
+  against TYPO3 13.4, run
+  `vendor/bin/phpstan --configuration=.github/phpstan_13.4.neon` instead.
 - `Kitodo\Dlf\Common\AbstractDocument` (the parsed METS or IIIF document) is
   not the Extbase entity `Kitodo\Dlf\Domain\Model\Document` (the database
   row). The entity carries the parsed document in `getCurrentDocument()`.
