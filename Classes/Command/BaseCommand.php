@@ -80,7 +80,13 @@ class BaseCommand extends Command
      * @access protected
      * @var Library|null
      */
-    protected ?Library $owner;
+    protected ?Library $owner = null;
+
+    /**
+     * @access protected
+     * @var Library|null
+     */
+    protected ?Library $ownerOverride = null;
 
     /**
      * @access protected
@@ -186,6 +192,7 @@ class BaseCommand extends Command
         } else {
             $this->owner = null;
         }
+        $this->ownerOverride = $this->owner;
     }
 
     /**
@@ -492,17 +499,20 @@ class BaseCommand extends Command
      */
     private function setNewOwner(string $owner): void
     {
+        if ($this->ownerOverride !== null) {
+            $this->owner = $this->ownerOverride;
+            return;
+        }
+
+        // Resolve metadata for each document instead of retaining the previous document's owner.
+        $owner = $owner ?: 'default';
+        $this->owner = $this->libraryRepository->findOneBy(['indexName' => $owner]);
         if (empty($this->owner)) {
-            // owner is not set but found by metadata --> take it or take default library
-            $owner = $owner ?: 'default';
-            $this->owner = $this->libraryRepository->findOneBy(['indexName' => $owner]);
-            if (empty($this->owner)) {
-                // create library
-                $this->owner = GeneralUtility::makeInstance(Library::class);
-                $this->owner->setLabel($owner);
-                $this->owner->setIndexName($owner);
-                $this->libraryRepository->add($this->owner);
-            }
+            // create library
+            $this->owner = GeneralUtility::makeInstance(Library::class);
+            $this->owner->setLabel($owner);
+            $this->owner->setIndexName($owner);
+            $this->libraryRepository->add($this->owner);
         }
     }
 }
