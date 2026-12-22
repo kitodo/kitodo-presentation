@@ -269,6 +269,14 @@ class MetsDocumentTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function canGetTotalPages()
+    {
+        $doc = $this->doc('mets_with_pages.xml');
+
+        self::assertSame(4, $doc->getTotalPages());
+    }
+
+    #[Test]
     public function canGetTitle()
     {
         $doc = $this->doc('mets_with_pages.xml');

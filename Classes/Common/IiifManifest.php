@@ -428,7 +428,7 @@ final class IiifManifest extends AbstractDocument
                 $this->processCanvas($iiifId, $canvasId, $canvas, $fileUseThumbs, $fileUses);
             }
 
-            $this->numPages = $canvasOrder;
+            $this->totalPages = $canvasOrder;
         }
         $this->physicalStructureLoaded = true;
     }

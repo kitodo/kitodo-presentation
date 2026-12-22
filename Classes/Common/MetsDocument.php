@@ -1478,7 +1478,7 @@ final class MetsDocument extends AbstractDocument
         }
 
         // Set total number of pages/tracks.
-        $this->numPages = count($orderedElementNodes);
+        $this->totalPages = count($orderedElementNodes);
     }
 
     /**
