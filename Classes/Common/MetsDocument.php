@@ -47,8 +47,8 @@ use Ubl\Iiif\Services\AbstractImageService;
  * @property-read int $numPages the holds the total number of pages
  * @property-read int $numMeasures This holds the total number of measures
  * @property-read int $parentId this holds the UID of the parent document or zero if not multi-volumed
- * @property-read mixed[] $physicalStructure this holds the physical structure; deprecated, use getPhysicalStructure()
- * @property-read mixed[] $physicalStructureInfo this holds the physical structure metadata; deprecated, use getPhysicalStructureInfo()
+ * @property-read mixed[] $physicalStructure this holds ordered physical node IDs; deprecated, use getPhysicalStructure()
+ * @property-read mixed[] $physicalStructureInfo this holds the physical structure metadata; deprecated, use getPhysicalStructure()
  * @property-read mixed[] $musicalStructure This holds the musical structure
  * @property-read mixed[] $musicalStructureInfo This holds the musical structure metadata
  * @property bool $physicalStructureLoaded flag with information if the physical structure is loaded
@@ -445,7 +445,7 @@ final class MetsDocument extends AbstractDocument
                     $id = (string) $firstNode['ID'];
                     $this->assignPhysicalStructureInfo($id, $firstNode);
                     $this->getFileRepresentation($id, $firstNode);
-                    $this->physicalStructure = array_merge([$id], $this->getPhysicalElements($elementNodes, $fileUse));
+                    $this->assignPhysicalStructureElements($elementNodes, $fileUse);
                 }
             }
         }
@@ -564,7 +564,11 @@ final class MetsDocument extends AbstractDocument
             && array_key_exists($details['id'], $this->smLinks['l2p'])
         ) {
             // Link logical structure to the first corresponding physical page/track.
-            $details['points'] = max((int) array_search($this->smLinks['l2p'][$details['id']][0], $this->physicalStructure, true), 1);
+            $details['points'] = max((int) array_search(
+                $this->smLinks['l2p'][$details['id']][0],
+                array_column($this->getPhysicalStructure(), 'id'),
+                true
+            ), 1);
             $details['thumbnailId'] = $this->getThumbnail($details['id']);
             $details['pagination'] = $this->getFirstOrderLabel($details['id']);
             $details['mediaChapter'] = $this->getTimecode($details);
@@ -591,8 +595,9 @@ final class MetsDocument extends AbstractDocument
     {
         if (array_key_exists($id, $this->smLinks['l2p'])) {
             $firstElement = $this->smLinks['l2p'][$id][0] ?? null;
-            if (!empty($firstElement) && array_key_exists($firstElement, $this->physicalStructureInfo)) {
-                return $this->physicalStructureInfo[$firstElement]['orderlabel'];
+            $physicalStructure = $this->getPhysicalStructure();
+            if (!empty($firstElement) && array_key_exists($firstElement, $physicalStructure)) {
+                return $physicalStructure[$firstElement]['orderlabel'];
             }
         }
         return null;
@@ -624,8 +629,9 @@ final class MetsDocument extends AbstractDocument
             }
 
             $firstElement = $this->smLinks['l2p'][$logInfo['id']][0];
-            if (array_key_exists($firstElement, $this->physicalStructureInfo)) {
-                $physInfo = $this->physicalStructureInfo[$firstElement];
+            $physicalStructure = $this->getPhysicalStructure();
+            if (array_key_exists($firstElement, $physicalStructure)) {
+                $physInfo = $physicalStructure[$firstElement];
                 $fileIds = $physInfo['all_files'][$mediaplayerUseGroup] ?? [];
 
                 $chapter = null;
@@ -1391,31 +1397,32 @@ final class MetsDocument extends AbstractDocument
 
             // Check if file has valid @USE attribute.
             if (!empty($fileUse[$fileId])) {
-                $this->physicalStructureInfo[$id]['files'][$fileUse[$fileId]] = $fileId;
-                $this->physicalStructureInfo[$id]['all_files'][$fileUse[$fileId]][] = $fileId;
+                $this->physicalStructure[$id]['files'][$fileUse[$fileId]] = $fileId;
+                $this->physicalStructure[$id]['all_files'][$fileUse[$fileId]][] = $fileId;
             }
         }
     }
 
     /**
-     * Build the physical elements' array from the physical structMap node.
+     * Assign physical structure metadata and file representations from the physical structMap nodes.
      *
      * @access private
      *
      * @param mixed[] $elementNodes
      * @param mixed[] $fileUse
      *
-     * @return mixed[]
+     * @return void
      */
-    private function getPhysicalElements(array $elementNodes, array $fileUse): array
+    private function assignPhysicalStructureElements(array $elementNodes, array $fileUse): void
     {
-        $elements = [];
-        $id = '';
-
+        $orderedElementNodes = [];
         foreach ($elementNodes as $elementNode) {
+            $orderedElementNodes[(int) $elementNode['ORDER']] = $elementNode;
+        }
+        ksort($orderedElementNodes);
+
+        foreach ($orderedElementNodes as $elementNode) {
             $id = (string) $elementNode['ID'];
-            $order = (int) $elementNode['ORDER'];
-            $elements[$order] = $id;
             $this->assignPhysicalStructureInfo($id, $elementNode);
 
             // Get the file representations from fileSec node.
@@ -1429,13 +1436,14 @@ final class MetsDocument extends AbstractDocument
 
                 // Check if file has valid @USE attribute.
                 if (array_key_exists($fileId, $fileUse)) {
-                    $this->physicalStructureInfo[$id]['files'][$fileUse[$fileId]] = $fileId;
+                    $fileUseValue = $fileUse[$fileId];
+                    $this->physicalStructure[$id]['files'][$fileUseValue] = $fileId;
                     // List all files of the fileGrp that are referenced on the page, not only the last one
-                    $this->physicalStructureInfo[$id]['all_files'][$fileUse[$fileId]][] = $fileId;
+                    $this->physicalStructure[$id]['all_files'][$fileUseValue][] = $fileId;
                 } elseif ($area) {
                     $areaAttrs = $area->attributes();
                     $fileId = (string) $areaAttrs->FILEID;
-                    $physInfo = &$this->physicalStructureInfo[$id];
+                    $physInfo = &$this->physicalStructure[$id];
 
                     $physInfo['files'][$fileUse[$fileId]] = $fileId;
                     $physInfo['all_files'][$fileUse[$fileId]][] = $fileId;
@@ -1450,13 +1458,13 @@ final class MetsDocument extends AbstractDocument
             }
 
             // Get track info with begin and extent time for later assignment with musical
-            if ($this->physicalStructureInfo[$id]['type'] === 'track') {
+            if ($this->physicalStructure[$id]['type'] === 'track') {
                 foreach ($elementNode->children(self::METS_NAMESPACE)->fptr as $fptr) {
                     if (isset($fptr->area) &&  ((string) $fptr->area->attributes()->BETYPE === 'TIME')) {
                         // Check if file has valid @USE attribute.
                         $fileId = (string) $fptr->area->attributes()->FILEID;
                         if (!empty($fileUse[$fileId])) {
-                            $this->physicalStructureInfo[$id]['tracks'][$fileUse[$fileId]] = [
+                            $this->physicalStructure[$id]['tracks'][$fileUse[$fileId]] = [
                                 'fileid'  => $fileId,
                                 'begin'   => (string) $fptr->area->attributes()->BEGIN,
                                 'betype'  => (string) $fptr->area->attributes()->BETYPE,
@@ -1469,12 +1477,8 @@ final class MetsDocument extends AbstractDocument
             }
         }
 
-        // Sort array by keys (= @ORDER).
-        ksort($elements);
         // Set total number of pages/tracks.
-        $this->numPages = count($elements);
-
-        return $elements;
+        $this->numPages = count($orderedElementNodes);
     }
 
     /**
@@ -1733,7 +1737,7 @@ final class MetsDocument extends AbstractDocument
      */
     private function assignPhysicalStructureInfo(string $id, SimpleXMLElement $node): void
     {
-        $this->physicalStructureInfo[$id] = [
+        $this->physicalStructure[$id] = [
             'id' => $id,
             'dmdId' => $this->getAttribute($node['DMDID']),
             'admId' => $this->getAttribute($node['ADMID']),
@@ -1953,7 +1957,7 @@ final class MetsDocument extends AbstractDocument
                         // Get the track/page info (begin and extent time).
                         $this->musicalStructure = [];
                         $measurePages = [];
-                        foreach ($this->getPhysicalStructureInfo() as $physicalId => $page) {
+                        foreach ($this->getPhysicalStructure() as $physicalId => $page) {
                             if (isset($page['files']['DEFAULT'])) {
                                 $measurePages[$physicalId] = $page['files']['DEFAULT'];
                             }
@@ -1965,7 +1969,11 @@ final class MetsDocument extends AbstractDocument
                                     $this->musicalStructure[$measureInfo['order']] = [
                                         'measureid' => $measureId,
                                         'physicalid' => $physicalId,
-                                        'page' => array_search($physicalId, $this->physicalStructure)
+                                        'page' => array_search(
+                                            $physicalId,
+                                            array_column($this->getPhysicalStructure(), 'id'),
+                                            true
+                                        )
                                     ];
                                 }
                             }
