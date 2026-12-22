@@ -14,6 +14,7 @@ namespace Kitodo\Dlf\Tests\Functional;
 
 use Dotenv\Dotenv;
 use GuzzleHttp\Client as HttpClient;
+use Kitodo\Dlf\Common\DocumentAnnotation;
 use Kitodo\Dlf\Common\DocumentCacheManager;
 use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\Indexer;
@@ -46,6 +47,11 @@ class FunctionalTestCase extends \TYPO3\TestingFramework\Core\Functional\Functio
                     'tx_dlf_doc' => [
                         'backend' => \TYPO3\CMS\Core\Cache\Backend\NullBackend::class,
                     ],
+                    'extbase' => [
+                        // use TransientMemoryBackend to avoid https://forge.typo3.org/issues/110909
+                        // until patch https://review.typo3.org/c/Packages/TYPO3.CMS/+/96351 is merged
+                        'backend' => \TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend::class
+                    ]
                 ],
             ],
             'displayErrors' => '1'
@@ -122,6 +128,9 @@ class FunctionalTestCase extends \TYPO3\TestingFramework\Core\Functional\Functio
         // individual tests; reset it so that no document loaded by a
         // previous test (possibly with different settings) leaks in.
         DocumentCacheManager::resetPool();
+        Solr::resetRegistry();
+        Helper::resetDocumentInstances();
+        DocumentAnnotation::resetInstance();
 
         $this->persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
 

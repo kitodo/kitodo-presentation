@@ -116,3 +116,9 @@ Placeholders can be used within the file which is define under the ``base`` key 
    - :field:                    viewerParam.``parameterName``
      :description:              Value of URL parameter ``viewerParam[parameterName]`` (Please define the parameter as requiredParameter in ``dlf-3d-viewer.yml`` file)
 
+.. note::
+
+   All placeholder values are HTML-escaped before insertion, so they are safe to use in HTML text and in quoted attribute values (e.g. ``src="{{modelUrl}}"``).
+   Do not place placeholders directly inside ``<script>`` blocks or unquoted attributes. If a value is needed in JavaScript, put it into a ``data-*`` attribute and read it from there (e.g. ``element.dataset.modelUrl``).
+   The ``modelUrl`` must be an ``http(s)`` URL or a relative URL; other schemes are rejected.
+
