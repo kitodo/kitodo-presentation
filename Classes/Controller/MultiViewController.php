@@ -54,7 +54,7 @@ class MultiViewController extends AbstractController
             $this->view->assign('path', '/');
         }
 
-        $this->view->assign('forceAbsoluteUrl', $this->extConf['general']['forceAbsoluteUrl'] ?? 0);
+        $this->view->assign('forceAbsoluteUrl', $this->generalConfiguration->forceAbsoluteUrl());
         $this->view->assign('docId', $this->requestData['id']);
         $this->view->assign('page', $page);
 

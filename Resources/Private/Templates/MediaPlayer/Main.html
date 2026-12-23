@@ -74,7 +74,14 @@
 
                 <f:for each="{media.metadata}" as="values" key="key">
                     <f:for each="{values}" as="value">
-                        <dlf-meta key="{key}" value="{value}"></dlf-meta>
+                        <f:if condition="{value.name}">
+                            <f:then>
+                                <dlf-meta key="{key}" value="{value.name}"></dlf-meta>
+                            </f:then>
+                            <f:else>
+                                <dlf-meta key="{key}" value="{value}"></dlf-meta>
+                            </f:else>
+                        </f:if>
                     </f:for>
                 </f:for>
 
