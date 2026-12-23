@@ -343,10 +343,11 @@ class MetadataController extends AbstractController
     private function hasExternalUrlForMetadata(array $metadata): array
     {
         $hasExternalUrl = [];
+        $externalNames = ['geonames', 'wikidata', 'wikipedia'];
 
         foreach ($metadata as $i => $section) {
             foreach ($section as $name => $value) {
-                if (($name == 'geonames' || $name == 'wikidata' || $name == 'wikipedia') && !empty($value)) {
+                if (in_array($name, $externalNames, true) && !empty($value)) {
                     $hasExternalUrl[$i][$name][] = true;
                 }
             }
@@ -487,8 +488,8 @@ class MetadataController extends AbstractController
         if ($this->settings['rootline'] < 2) {
             // Get current structure's @ID.
             $ids = [];
-            if (!empty($this->currentDocument->physicalStructure) && isset($this->requestData['page'])) {
-                $page = $this->currentDocument->physicalStructure[$this->requestData['page']];
+            if (!empty($this->currentDocument->getPhysicalStructure()) && isset($this->requestData['page'])) {
+                $page = $this->currentDocument->getPhysicalStructureNodeByPage((int) $this->requestData['page'])['id'] ?? '';
                 if (!empty($page) && !empty($this->currentDocument->smLinks['p2l'][$page])) {
                     foreach ($this->currentDocument->smLinks['p2l'][$page] as $logId) {
                         $count = $this->currentDocument->getStructureDepth($logId);
@@ -497,7 +498,6 @@ class MetadataController extends AbstractController
                 }
             }
             ksort($ids);
-            reset($ids);
             // Check if we should display all metadata up to the root.
             if ($this->settings['rootline'] == 1) {
                 foreach ($ids as $id) {
