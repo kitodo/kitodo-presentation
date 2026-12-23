@@ -130,11 +130,13 @@ class DOMDocumentValidation implements MiddlewareInterface
             return $this->getJsonResponse('Host of the given URL is not allowed.', self::BAD_REQUEST);
         }
 
-        // load dom document from url. The host has been validated above, so
-        // the location is passed as trusted here. Redirects are still
-        // validated by Helper::getUrl(), so that a redirect cannot be used to
-        // reach a host that would not be allowed.
-        $content = Helper::getUrl((string) $urlParam, true, $this->getAllowedHosts($validationConfiguration));
+        // load dom document from url. Helper::getUrl() validates the host
+        // again, because it has to send the request to the addresses that it
+        // validated, and it validates every redirect target as well. A host
+        // allow-list of the validation type is exclusive, which also holds
+        // for redirect targets.
+        $allowedHosts = $this->getAllowedHosts($validationConfiguration);
+        $content = Helper::getUrl((string) $urlParam, false, $allowedHosts, $allowedHosts !== []);
         if ($content === false) {
             return $this->getJsonResponse('Unable to load content from the URL.', self::NOT_FOUND);
         }
