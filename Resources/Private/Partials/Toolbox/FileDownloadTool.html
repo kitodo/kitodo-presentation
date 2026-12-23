@@ -11,35 +11,37 @@
     LICENSE.txt file that was distributed with this source code.
 </f:comment>
 
-<li class="tx-dlf-tools-filedownload">
-    <span class="tx-dlf-tools-filedownload-page">
-        <f:if condition="{double} === 0">
-            <f:then>
-                <f:if condition="{pageLink.0}">
-                    <f:link.external uri="{pageLink.0.url}"><f:translate key="toolbox.general.downloadSinglePage" /><f:if condition="{pageLink.0.isPdf}"> (PDF)</f:if></f:link.external>
-                </f:if>
-            </f:then>
-            <f:else>
-                <f:if condition="{pageLink.0}">
-                    <f:link.external uri="{pageLink.0.url}"><f:translate key="toolbox.general.downloadLeftPage" /><f:if condition="{pageLink.0.isPdf}"> (PDF)</f:if></f:link.external>
-                </f:if>
-                <f:if condition="{pageLink.1}">
-                    <f:link.external uri="{pageLink.1.url}"><f:translate key="toolbox.general.downloadRightPage" /><f:if condition="{pageLink.1.isPdf}"> (PDF)</f:if></f:link.external>
-                </f:if>
-            </f:else>
-        </f:if>
-    </span>
-    <span class="tx-dlf-tools-filedownload-work">
-        <f:if condition="{workLink}">
-            <f:link.external uri="{workLink.url}"><f:translate key="toolbox.fileDownload.downloadWork"/><f:if condition="{workLink.isPdf}"> (PDF)</f:if></f:link.external>
-        </f:if>
-    </span>
-    <span class="tx-dlf-tools-filedownload-score">
-        <f:if condition="{scoreLinks}">
-            <a href="#" id="tx-dlf-score-midi-download" class="download-document"><f:translate key="toolbox.fileDownload.downloadMidi"/> (MIDI)</a>
-            <a href="#" id="tx-dlf-score-download" class="download-document"><f:translate key="toolbox.fileDownload.downloadScore"/> (PDF)</a>
-        </f:if>
-    </span>
-</li>
+<f:if condition="{pageLink.0} || {pageLink.1} || {workLink} || {scoreLinks}">
+    <li class="tx-dlf-tools-filedownload">
+        <span class="tx-dlf-tools-filedownload-page">
+            <f:if condition="{double} === 0">
+                <f:then>
+                    <f:if condition="{pageLink.0}">
+                        <f:link.external uri="{pageLink.0.url}"><f:translate key="toolbox.general.downloadSinglePage" /><f:if condition="{pageLink.0.isPdf}"> (PDF)</f:if></f:link.external>
+                    </f:if>
+                </f:then>
+                <f:else>
+                    <f:if condition="{pageLink.0}">
+                        <f:link.external uri="{pageLink.0.url}"><f:translate key="toolbox.general.downloadLeftPage" /><f:if condition="{pageLink.0.isPdf}"> (PDF)</f:if></f:link.external>
+                    </f:if>
+                    <f:if condition="{pageLink.1}">
+                        <f:link.external uri="{pageLink.1.url}"><f:translate key="toolbox.general.downloadRightPage" /><f:if condition="{pageLink.1.isPdf}"> (PDF)</f:if></f:link.external>
+                    </f:if>
+                </f:else>
+            </f:if>
+        </span>
+        <span class="tx-dlf-tools-filedownload-work">
+            <f:if condition="{workLink}">
+                <f:link.external uri="{workLink.url}"><f:translate key="toolbox.fileDownload.downloadWork"/><f:if condition="{workLink.isPdf}"> (PDF)</f:if></f:link.external>
+            </f:if>
+        </span>
+        <span class="tx-dlf-tools-filedownload-score">
+            <f:if condition="{scoreLinks}">
+                <a href="#" id="tx-dlf-score-midi-download" class="download-document"><f:translate key="toolbox.fileDownload.downloadMidi"/> (MIDI)</a>
+                <a href="#" id="tx-dlf-score-download" class="download-document"><f:translate key="toolbox.fileDownload.downloadScore"/> (PDF)</a>
+            </f:if>
+        </span>
+    </li>
+</f:if>
 
 </html>
