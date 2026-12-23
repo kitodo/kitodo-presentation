@@ -53,7 +53,19 @@ class NavigationController extends AbstractController
             return $this->redirectToUri($uri);
         }
 
-        return $this->htmlResponse();
+        // Without form data, e.g. when a crawler requests the form's URL
+        // with GET, return to the document the URL refers to.
+        $uri = $this->uriBuilder->reset()
+            ->setArguments(
+                [
+                    'tx_dlf' => array_intersect_key(
+                        $this->requestData,
+                        array_flip(['id', 'recordId', 'page', 'double'])
+                    )
+                ]
+            )
+            ->uriFor('main');
+        return $this->redirectToUri($uri);
     }
 
     /**
