@@ -4,8 +4,9 @@ The following versions of Kitodo.Presentation are currently being supported with
 
 | Version | With TYPO3      | Active Development | Security Fixes |
 | ------- | --------------- | :----------------: | :------------: |
-| 7.x     | 12 LTS + 13 LTS | ☒                  | ☒              |
-| 6.x     | 11 LTS + 12 LTS | ☐                  | ☒              |
+| 8.x     | 13 LTS + 14 LTS | ☒                  | ☒              |
+| 7.x     | 12 LTS + 13 LTS | ☐                  | ☒              |
+| 6.x     | 11 LTS + 12 LTS | ☐                  | ☐              |
 | 5.x     | 10 LTS + 11 LTS | ☐                  | ☐              |
 | 4.x     | 9 LTS + 10 LTS  | ☐                  | ☐              |
 | 3.3.x   | 9 LTS           | ☐                  | ☐              |

@@ -13,12 +13,12 @@
 namespace Kitodo\Dlf\Common;
 
 use Exception;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Domain\Model\Structure;
 use Kitodo\Dlf\Domain\Repository\StructureRepository;
 use Kitodo\Dlf\Service\UrlValidationService;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Configuration\ConfigurationManager;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
@@ -37,7 +37,6 @@ use TYPO3\CMS\Core\Resource\MimeTypeDetector;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
@@ -776,22 +775,6 @@ class Helper
     protected const MAX_REDIRECTS = 5;
 
     /**
-     * The default maximum size in bytes that a remote file may have before
-     * it is refused by Helper::getUrl(). A value of 0 disables the limit.
-     *
-     * This prevents oversized remote files (e.g. operating system images)
-     * from exhausting the PHP process memory when an untrusted location is
-     * fetched.
-     *
-     * @access protected
-     *
-     * @static
-     *
-     * @var int
-     */
-    protected const DEFAULT_MAX_REMOTE_FILE_SIZE = 100 * 1024 * 1024;
-
-    /**
      * Merge the given host patterns with the extension configuration setting
      * "general.urlAllowList".
      *
@@ -806,12 +789,11 @@ class Helper
      */
     protected static function getConfiguredAllowedHosts(array $allowedHosts = []): array
     {
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
         /** @var UrlValidationService $urlValidationService */
         $urlValidationService = GeneralUtility::makeInstance(UrlValidationService::class);
         return array_merge(
             $allowedHosts,
-            $urlValidationService->parseHostList($extConf['urlAllowList'] ?? '')
+            $urlValidationService->parseHostList(GeneralConfiguration::getInstance()->getUrlAllowList())
         );
     }
 
@@ -849,7 +831,7 @@ class Helper
     /**
      * Replacement for the TYPO3 GeneralUtility::getUrl().
      *
-     * This method respects the User Agent settings from extConf and limits
+     * This method respects the User Agent and timeout settings from extConf and limits
      * the size of the remote file according to the "maxRemoteFileSize"
      * extension setting (0 disables the limit), so that oversized remote
      * files cannot exhaust the PHP process memory.
@@ -861,6 +843,12 @@ class Helper
      * are followed manually, so that every redirect target is validated as
      * well and cannot be used to reach a host that would not be allowed.
      *
+     * The request for a host that was validated by its addresses is sent to
+     * exactly these addresses, so that the host name cannot resolve to an
+     * internal address when the HTTP client connects (DNS rebinding). This
+     * requires the curl handler of the HTTP client and has no effect if the
+     * request is sent through a proxy, which resolves the host name itself.
+     *
      * @access public
      *
      * @static
@@ -870,30 +858,37 @@ class Helper
      *                               source (a database record or the
      *                               configuration) instead of user input.
      *                               Trusted locations are exempt from the host
-     *                               check, but their redirect targets are
-     *                               still validated.
+     *                               check, but their redirect targets on other
+     *                               hosts are still validated.
      * @param string[] $allowedHosts Additional host patterns that may be
      *                               fetched even if they do not resolve to a
      *                               public address
+     * @param bool $onlyAllowedHosts Whether $allowedHosts is exclusive: only
+     *                               the hosts in $allowedHosts may be fetched,
+     *                               neither other public hosts nor the hosts
+     *                               in "general.urlAllowList". This also
+     *                               applies to redirect targets.
      *
      * @return string|false The response body or false on error
      */
-    public static function getUrl(string $url, bool $isTrustedLocation = false, array $allowedHosts = []): string|false
+    public static function getUrl(string $url, bool $isTrustedLocation = false, array $allowedHosts = [], bool $onlyAllowedHosts = false): string|false
     {
         // Get extension configuration.
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
-        $maxSize = self::getMaxRemoteFileSize($extConf);
+        $generalConfiguration = GeneralConfiguration::getInstance();
+        $maxSize = $generalConfiguration->getMaxRemoteFileSize();
 
         /** @var UrlValidationService $urlValidationService */
         $urlValidationService = GeneralUtility::makeInstance(UrlValidationService::class);
-        $allowedHosts = self::getConfiguredAllowedHosts($allowedHosts);
+        if (!$onlyAllowedHosts) {
+            $allowedHosts = self::getConfiguredAllowedHosts($allowedHosts);
+        }
 
         /** @var RequestFactory $requestFactory */
         $requestFactory = GeneralUtility::makeInstance(RequestFactory::class);
         $configuration = [
-            'timeout' => 30,
+            'timeout' => $generalConfiguration->getTimeout(),
             'headers' => [
-                'User-Agent' => $extConf['userAgent'] ?? 'Kitodo.Presentation',
+                'User-Agent' => $generalConfiguration->getUserAgent(),
             ],
             // Redirects are followed manually below, so that every redirect
             // target can be validated before it is fetched.
@@ -916,6 +911,9 @@ class Helper
         }
 
         $currentUrl = $url;
+        // A trusted location is exempt from the host check until it
+        // redirects to another host.
+        $validateHost = !$isTrustedLocation;
         for ($redirects = 0; $redirects <= self::MAX_REDIRECTS; $redirects++) {
             // Only http(s) may be fetched. GeneralUtility::getUrl() would fall
             // back to file_get_contents() for any other scheme, and curl
@@ -926,9 +924,14 @@ class Helper
                 self::warning('Refused to fetch URL "' . $currentUrl . '" because it is not a valid http(s) URL.');
                 return false;
             }
-            if (!$isTrustedLocation && !$urlValidationService->isHostAllowed($currentUrl, $allowedHosts)) {
-                self::warning('Refused to fetch URL "' . $currentUrl . '" because its host is not allowed.');
-                return false;
+            $configuration['curl'] = [];
+            if ($validateHost) {
+                $addresses = $urlValidationService->getAddressesOfAllowedHost($currentUrl, $allowedHosts, $onlyAllowedHosts);
+                if ($addresses === null) {
+                    self::warning('Refused to fetch URL "' . $currentUrl . '" because its host is not allowed.');
+                    return false;
+                }
+                $configuration['curl'] = self::getCurlOptionsForAddresses($currentUrl, $addresses);
             }
             // The body is written to a size limited sink while it is being
             // transferred. A content length may be missing or lie about the
@@ -942,19 +945,7 @@ class Helper
             try {
                 $response = $requestFactory->request($currentUrl, 'GET', $configuration);
             } catch (\Exception $e) {
-                if ($maxSize !== 0 && $declaredSize > $maxSize) {
-                    self::warning(
-                        'Refused to fetch data from URL "' . $currentUrl . '" because its content length of'
-                        . ' ' . $declaredSize . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
-                    );
-                } elseif ($sink->isLimitExceeded()) {
-                    self::warning(
-                        'Refused to fetch data from URL "' . $currentUrl . '" because its size of at least'
-                        . ' ' . $sink->getBytesWritten() . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
-                    );
-                } else {
-                    self::warning('Could not fetch data from URL "' . $currentUrl . '". Error: ' . $e->getMessage() . '.');
-                }
+                self::warnAboutFailedRequest($currentUrl, $e, $sink, $maxSize, $declaredSize);
                 return false;
             }
             $statusCode = $response->getStatusCode();
@@ -965,13 +956,10 @@ class Helper
                     return false;
                 }
                 // The redirect target must either stay on the same host or
-                // point to a host that is allowed to be fetched.
-                if (
-                    !$urlValidationService->isSameHost($currentUrl, $redirectUrl)
-                    && !$urlValidationService->isHostAllowed($redirectUrl, $allowedHosts)
-                ) {
-                    self::warning('Refused to follow the redirect from "' . $currentUrl . '" to "' . $redirectUrl . '".');
-                    return false;
+                // point to a host that is allowed to be fetched, which is
+                // checked before the target is fetched.
+                if (!$urlValidationService->isSameHost($currentUrl, $redirectUrl)) {
+                    $validateHost = true;
                 }
                 $currentUrl = $redirectUrl;
                 continue;
@@ -987,32 +975,95 @@ class Helper
     }
 
     /**
-     * Determine the maximum allowed size of a remote file from the extension
-     * configuration.
-     *
-     * The "maxRemoteFileSize" setting is given in bytes, where a value of 0
-     * disables the limit. Any value that cannot be interpreted as a
-     * non-negative integer (e.g. an empty or non-numeric string) falls back
-     * to the default value instead of silently disabling the limit.
+     * Write a warning to the log that says why a request of Helper::getUrl()
+     * failed.
      *
      * @access protected
      *
      * @static
      *
-     * @param mixed[] $extConf The "general" part of the extension configuration
+     * @param string $url The URL that was requested
+     * @param \Exception $exception The exception of the failed request
+     * @param SizeLimitedStream $sink The stream that received the response body
+     * @param int $maxSize The maximum allowed size in bytes, or 0 if there is no limit
+     * @param int $declaredSize The content length that the response declared
      *
-     * @return int The maximum size in bytes, or 0 if the limit is disabled
+     * @return void
      */
-    protected static function getMaxRemoteFileSize(array $extConf): int
+    protected static function warnAboutFailedRequest(string $url, \Exception $exception, SizeLimitedStream $sink, int $maxSize, int $declaredSize): void
     {
-        $maxSize = $extConf['maxRemoteFileSize'] ?? null;
-        if (!MathUtility::canBeInterpretedAsInteger($maxSize) || (int) $maxSize < 0) {
-            return self::DEFAULT_MAX_REMOTE_FILE_SIZE;
+        if ($maxSize !== 0 && $declaredSize > $maxSize) {
+            self::warning(
+                'Refused to fetch data from URL "' . $url . '" because its content length of'
+                . ' ' . $declaredSize . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
+            );
+        } elseif ($sink->isLimitExceeded()) {
+            self::warning(
+                'Refused to fetch data from URL "' . $url . '" because its size of at least'
+                . ' ' . $sink->getBytesWritten() . ' bytes exceeds the maximum allowed size of ' . $maxSize . ' bytes.'
+            );
+        } else {
+            self::warning('Could not fetch data from URL "' . $url . '". Error: ' . $exception->getMessage() . '.');
         }
-        return (int) $maxSize;
     }
 
     /**
+     * Get the curl options that make curl send the request for the given URL
+     * to the given addresses, instead of resolving the host name again.
+     *
+     * @access protected
+     *
+     * @static
+     *
+     * @param string $url The URL that is about to be fetched
+     * @param string[] $addresses The validated addresses of the host, which
+     *                            is empty if the request needs no restriction
+     *
+     * @return array<int, string[]> The curl options
+     */
+    protected static function getCurlOptionsForAddresses(string $url, array $addresses): array
+    {
+        if ($addresses === []) {
+            return [];
+        }
+        return [CURLOPT_RESOLVE => [self::getResolveEntry($url, $addresses)]];
+    }
+
+    /**
+     * Get the entry for the curl option CURLOPT_RESOLVE that makes curl
+     * connect to the given addresses for the host of the given URL.
+     *
+     * @access protected
+     *
+     * @static
+     *
+     * @param string $url The URL that is about to be fetched
+     * @param string[] $addresses The addresses to connect to
+     *
+     * @return string The entry in the format "HOST:PORT:ADDRESS[,ADDRESS]..."
+     */
+    protected static function getResolveEntry(string $url, array $addresses): string
+    {
+        // The host has to be given exactly as curl looks it up, i.e. as it
+        // is written in the URL (including a trailing dot), but with an
+        // internationalized domain name in its ASCII form.
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        if (preg_match('/[^\x20-\x7e]/', $host) && function_exists('idn_to_ascii')) {
+            $asciiHost = idn_to_ascii($host, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46);
+            if (is_string($asciiHost)) {
+                $host = $asciiHost;
+            }
+        }
+        $port = parse_url($url, PHP_URL_PORT);
+        if (!is_int($port)) {
+            $port = strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https' ? 443 : 80;
+        }
+        return $host . ':' . $port . ':' . implode(',', $addresses);
+    }
+
+    /**
+=======
+>>>>>>> 040e3f29 ([MAINTENANCE] Adjust extension configuration access using `GeneralConfiguration`)
      * Check if given value is a valid XML ID.
      * @see https://www.w3.org/TR/xmlschema-2/#ID
      *

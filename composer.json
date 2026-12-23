@@ -128,7 +128,7 @@
       "@php vendor/bin/php-cs-fixer fix"
     ],
     "phpstan": [
-      "@php vendor/bin/phpstan --configuration=\".github/phpstan_13.4.neon\""
+      "@php vendor/bin/phpstan --configuration=\".github/phpstan_14.3.neon\""
     ]
   },
   "config": {

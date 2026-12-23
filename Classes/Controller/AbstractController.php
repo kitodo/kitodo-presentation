@@ -15,6 +15,7 @@ namespace Kitodo\Dlf\Controller;
 use Kitodo\Dlf\Common\AbstractDocument;
 use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\Solr\Solr;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use Kitodo\Dlf\Domain\Model\Document;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
@@ -22,7 +23,6 @@ use Kitodo\Dlf\Pagination\PageGridPaginator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Pagination\PaginationInterface;
 use TYPO3\CMS\Core\Pagination\PaginatorInterface;
@@ -100,12 +100,6 @@ abstract class AbstractController extends ActionController implements LoggerAwar
 
     /**
      * @access protected
-     * @var mixed[]
-     */
-    protected array $extConf;
-
-    /**
-     * @access protected
      * @var mixed[] This holds the request parameter
      */
     protected array $requestData;
@@ -121,6 +115,14 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      * @var int This holds the current page UID (only in frontend context)
      */
     protected int $pageUid = 0;
+
+    /**
+     * Holds the general extension configuration
+     *
+     * @access protected
+     * @var GeneralConfiguration
+     */
+    protected GeneralConfiguration $generalConfiguration;
 
     /**
      * Holds the configured useGroups as array.
@@ -152,8 +154,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
         $this->sanitizeRequestData();
 
         // Get extension configuration.
-        $this->extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf');
-
+        $this->generalConfiguration = GeneralConfiguration::getInstance();
         $this->useGroupsConfiguration = UseGroupsConfiguration::getInstance();
 
         $this->logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(__CLASS__);
@@ -327,7 +328,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
     {
         $url = $this->uriBuilder->reset()
             ->setTargetPageUid($this->pageUid)
-            ->setCreateAbsoluteUri(!empty($this->extConf['general']['forceAbsoluteUrl']))
+            ->setCreateAbsoluteUri($this->generalConfiguration->forceAbsoluteUrl())
             ->setArguments(
                 [
                     'middleware' => 'dlf/page-view-proxy',
@@ -359,7 +360,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      */
     protected function isDocMissingOrEmpty(): bool
     {
-        return $this->isDocMissing() || $this->document->getCurrentDocument()->numPages < 1;
+        return $this->isDocMissing() || $this->document->getCurrentDocument()->getTotalPages() < 1;
     }
 
     /**
@@ -672,7 +673,7 @@ abstract class AbstractController extends ActionController implements LoggerAwar
             $this->requestData['page'] = 1;
         }
 
-        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->numPages, 1);
+        $this->requestData['page'] = MathUtility::forceIntegerInRange($this->requestData['page'], 1, $this->document->getCurrentDocument()->getTotalPages(), 1);
     }
 
     /**
@@ -850,12 +851,15 @@ abstract class AbstractController extends ActionController implements LoggerAwar
      * @access protected
      *
      * @param string $documentUrl The document's URL
+     * @param bool $isTrustedLocation Whether the URL originates from a trusted
+     *                               source (the configuration) instead of
+     *                               user input
      *
      * @return ?AbstractDocument
      */
-    protected function getDocumentByUrl(string $documentUrl): ?AbstractDocument
+    protected function getDocumentByUrl(string $documentUrl, bool $isTrustedLocation = false): ?AbstractDocument
     {
-        $doc = Helper::getDocumentInstance($documentUrl, $this->settings);
+        $doc = Helper::getDocumentInstance($documentUrl, $this->settings, $isTrustedLocation);
         if ($doc !== null) {
             $this->buildMultiViewDocuments($documentUrl, $doc);
 
