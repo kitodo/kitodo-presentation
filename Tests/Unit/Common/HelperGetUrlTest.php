@@ -13,9 +13,11 @@
 namespace Kitodo\Dlf\Tests\Unit\Common;
 
 use Kitodo\Dlf\Common\Helper;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Service\UrlValidationService;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use ReflectionProperty;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Log\Logger;
@@ -53,6 +55,7 @@ class HelperGetUrlTest extends UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->resetGeneralConfiguration();
 
         $logManager = $this->createMock(LogManager::class);
         $logManager->method('getLogger')->willReturn($this->createMock(Logger::class));
@@ -71,8 +74,14 @@ class HelperGetUrlTest extends UnitTestCase
         } else {
             $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['dlf'] = $this->extensionConfigurationBackup;
         }
+        $this->resetGeneralConfiguration();
         GeneralUtility::purgeInstances();
         parent::tearDown();
+    }
+
+    private function resetGeneralConfiguration(): void
+    {
+        (new ReflectionProperty(GeneralConfiguration::class, 'instance'))->setValue(null, null);
     }
 
     /**

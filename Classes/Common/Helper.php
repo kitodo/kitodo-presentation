@@ -13,12 +13,12 @@
 namespace Kitodo\Dlf\Common;
 
 use Exception;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Domain\Model\Structure;
 use Kitodo\Dlf\Domain\Repository\StructureRepository;
 use Kitodo\Dlf\Service\UrlValidationService;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Configuration\ConfigurationManager;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
@@ -37,7 +37,6 @@ use TYPO3\CMS\Core\Resource\MimeTypeDetector;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
@@ -776,22 +775,6 @@ class Helper
     protected const MAX_REDIRECTS = 5;
 
     /**
-     * The default maximum size in bytes that a remote file may have before
-     * it is refused by Helper::getUrl(). A value of 0 disables the limit.
-     *
-     * This prevents oversized remote files (e.g. operating system images)
-     * from exhausting the PHP process memory when an untrusted location is
-     * fetched.
-     *
-     * @access protected
-     *
-     * @static
-     *
-     * @var int
-     */
-    protected const DEFAULT_MAX_REMOTE_FILE_SIZE = 100 * 1024 * 1024;
-
-    /**
      * Merge the given host patterns with the extension configuration setting
      * "general.urlAllowList".
      *
@@ -806,12 +789,11 @@ class Helper
      */
     protected static function getConfiguredAllowedHosts(array $allowedHosts = []): array
     {
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
         /** @var UrlValidationService $urlValidationService */
         $urlValidationService = GeneralUtility::makeInstance(UrlValidationService::class);
         return array_merge(
             $allowedHosts,
-            $urlValidationService->parseHostList($extConf['urlAllowList'] ?? '')
+            $urlValidationService->parseHostList(GeneralConfiguration::getInstance()->getUrlAllowList())
         );
     }
 
@@ -892,8 +874,8 @@ class Helper
     public static function getUrl(string $url, bool $isTrustedLocation = false, array $allowedHosts = [], bool $onlyAllowedHosts = false): string|false
     {
         // Get extension configuration.
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
-        $maxSize = self::getMaxRemoteFileSize($extConf);
+        $generalConfiguration = GeneralConfiguration::getInstance();
+        $maxSize = $generalConfiguration->getMaxRemoteFileSize();
 
         /** @var UrlValidationService $urlValidationService */
         $urlValidationService = GeneralUtility::makeInstance(UrlValidationService::class);
@@ -904,9 +886,9 @@ class Helper
         /** @var RequestFactory $requestFactory */
         $requestFactory = GeneralUtility::makeInstance(RequestFactory::class);
         $configuration = [
-            'timeout' => (int) ($extConf['timeout'] ?? 30),
+            'timeout' => $generalConfiguration->getTimeout(),
             'headers' => [
-                'User-Agent' => $extConf['userAgent'] ?? 'Kitodo.Presentation',
+                'User-Agent' => $generalConfiguration->getUserAgent(),
             ],
             // Redirects are followed manually below, so that every redirect
             // target can be validated before it is fetched.
@@ -990,32 +972,6 @@ class Helper
         }
         self::warning('Too many redirects while fetching URL "' . $url . '".');
         return false;
-    }
-
-    /**
-     * Determine the maximum allowed size of a remote file from the extension
-     * configuration.
-     *
-     * The "maxRemoteFileSize" setting is given in bytes, where a value of 0
-     * disables the limit. Any value that cannot be interpreted as a
-     * non-negative integer (e.g. an empty or non-numeric string) falls back
-     * to the default value instead of silently disabling the limit.
-     *
-     * @access protected
-     *
-     * @static
-     *
-     * @param mixed[] $extConf The "general" part of the extension configuration
-     *
-     * @return int The maximum size in bytes, or 0 if the limit is disabled
-     */
-    protected static function getMaxRemoteFileSize(array $extConf): int
-    {
-        $maxSize = $extConf['maxRemoteFileSize'] ?? null;
-        if (!MathUtility::canBeInterpretedAsInteger($maxSize) || (int) $maxSize < 0) {
-            return self::DEFAULT_MAX_REMOTE_FILE_SIZE;
-        }
-        return (int) $maxSize;
     }
 
     /**
@@ -1106,6 +1062,8 @@ class Helper
     }
 
     /**
+=======
+>>>>>>> 040e3f29 ([MAINTENANCE] Adjust extension configuration access using `GeneralConfiguration`)
      * Check if given value is a valid XML ID.
      * @see https://www.w3.org/TR/xmlschema-2/#ID
      *

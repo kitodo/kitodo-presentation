@@ -12,6 +12,7 @@
 
 namespace Kitodo\Dlf\Tests\Unit\Controller;
 
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Controller\AbstractController;
 use Kitodo\Dlf\Controller\PageViewController;
 use PHPUnit\Framework\Attributes\Test;
@@ -75,8 +76,10 @@ class AbstractControllerTest extends UnitTestCase
     private function createControllerWithUriBuilder(UriBuilder $uriBuilder): PageViewController
     {
         $controller = new PageViewController();
+        $generalConfiguration = $this->createMock(GeneralConfiguration::class);
+        $generalConfiguration->method('forceAbsoluteUrl')->willReturn(false);
         $this->injectProperty($controller, ActionController::class, 'uriBuilder', $uriBuilder);
-        $this->injectProperty($controller, AbstractController::class, 'extConf', ['general' => []]);
+        $this->injectProperty($controller, AbstractController::class, 'generalConfiguration', $generalConfiguration);
         $this->injectProperty($controller, AbstractController::class, 'pageUid', 123);
         $this->injectProperty($controller, AbstractController::class, 'hashService', GeneralUtility::makeInstance(HashService::class));
         return $controller;
