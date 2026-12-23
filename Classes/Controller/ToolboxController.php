@@ -557,7 +557,7 @@ class ToolboxController extends AbstractController
         }
 
         if (empty($firstPage)) {
-            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownloadFile'] . '"');
+            $this->logger->warning('File not found in fileGrps "' . $this->useGroupsConfiguration->getAsString('DownloadFile') . '"');
             return [];
         }
 
@@ -595,7 +595,7 @@ class ToolboxController extends AbstractController
             }
         }
         if (empty($workLink)) {
-            $this->logger->warning('File not found in fileGrps "' . $this->extConf['files']['useGroupsDownloadFile'] . '"');
+            $this->logger->warning('File not found in fileGrps "' . $this->useGroupsConfiguration->getAsString('DownloadFile') . '"');
         }
         return $workLink;
     }

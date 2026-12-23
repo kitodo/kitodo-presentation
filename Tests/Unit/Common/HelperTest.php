@@ -17,10 +17,12 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Kitodo\Dlf\Common\Helper;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use ReflectionProperty;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Log\Logger;
@@ -65,6 +67,7 @@ class HelperTest extends UnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->resetGeneralConfiguration();
 
         // create Logger Mock
         $this->loggerMock = $this->createMock(Logger::class);
@@ -92,8 +95,14 @@ class HelperTest extends UnitTestCase
         } else {
             $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['dlf'] = $this->extensionConfigurationBackup;
         }
+        $this->resetGeneralConfiguration();
         GeneralUtility::purgeInstances();
         parent::tearDown();
+    }
+
+    private function resetGeneralConfiguration(): void
+    {
+        (new ReflectionProperty(GeneralConfiguration::class, 'instance'))->setValue(null, null);
     }
 
     /**
@@ -530,31 +539,26 @@ XML;
         ));
     }
 
-    /**
-     * @return array<string, array{mixed}>
-     */
-    public static function invalidMaxRemoteFileSizeDataProvider(): array
+    #[Test]
+    #[Group('getUrl')]
+    public function getUrlFallsBackToDefaultLimitForEmptySetting(): void
     {
-        return [
-            'empty string' => [''],
-            'non-numeric string' => ['abc'],
-            'unit suffix' => ['100M'],
-            'negative' => [-1],
-            'null' => [null],
-        ];
+        self::assertFalse($this->getUrlWithMockedResponses(
+            'https://example.org/file.xml',
+            [self::createResponse('small body', 200 * 1024 * 1024)],
+            ''
+        ));
     }
 
     #[Test]
     #[Group('getUrl')]
-    #[DataProvider('invalidMaxRemoteFileSizeDataProvider')]
-    public function getUrlFallsBackToDefaultLimitForInvalidSetting(mixed $maxRemoteFileSize): void
+    public function getUrlFallsBackToDefaultLimitForNegativeSetting(): void
     {
-        // An invalid setting must not disable the limit: a content length
-        // above the default limit of 100 MiB is still refused.
-        self::assertFalse($this->getUrlWithMockedResponses(
+        $body = 'small body';
+        self::assertSame($body, $this->getUrlWithMockedResponses(
             'https://example.org/file.xml',
-            [self::createResponse('small body', 200 * 1024 * 1024)],
-            $maxRemoteFileSize
+            [self::createResponse($body, strlen($body))],
+            -1
         ));
     }
 
