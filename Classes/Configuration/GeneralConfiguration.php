@@ -143,7 +143,11 @@ class GeneralConfiguration extends AbstractExtensionConfiguration
      */
     public function getMaxRemoteFileSize(): int
     {
-        return (int) ($this->configuration['maxRemoteFileSize'] ?? 104857600);
+        $maxRemoteFileSize = $this->configuration['maxRemoteFileSize'] ?? 104857600;
+        if ($maxRemoteFileSize === '' || (is_int($maxRemoteFileSize) && $maxRemoteFileSize < 0)) {
+            return 104857600;
+        }
+        return (int) $maxRemoteFileSize;
     }
 
     /**
