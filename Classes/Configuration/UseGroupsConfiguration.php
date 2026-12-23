@@ -12,7 +12,6 @@
 
 namespace Kitodo\Dlf\Configuration;
 
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -23,7 +22,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  *
  * @access public
  */
-class UseGroupsConfiguration
+class UseGroupsConfiguration extends AbstractExtensionConfiguration
 {
     /**
      * @access private
@@ -33,9 +32,9 @@ class UseGroupsConfiguration
 
     /**
      * @access private
-     * @var array<string, string[]> The array of configured USE groups.
+     * @var string[] The all configurations as strings.
      */
-    private array $useGroups = [];
+    private array $configurationAsStrings;
 
     /**
      * Constructor for singleton.
@@ -46,8 +45,7 @@ class UseGroupsConfiguration
      */
     private function __construct()
     {
-        // Get configured USE attributes.
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'files');
+        parent::__construct('files');
 
         $configKeys = [
             'useGroupsImage',
@@ -64,11 +62,15 @@ class UseGroupsConfiguration
             'useGroupsModel'
         ];
 
+        $this->configurationAsStrings = $this->configuration;
+
+        $useGroups = [];
         foreach ($configKeys as $key) {
-            if (!empty($extConf[$key])) {
-                $this->useGroups[$key] = GeneralUtility::trimExplode(',', $extConf[$key]);
+            if (!empty($this->configuration[$key])) {
+                $useGroups[$key] = GeneralUtility::trimExplode(',', $this->configuration[$key]);
             }
         }
+        $this->configuration = $useGroups;
     }
 
     /**
@@ -85,6 +87,19 @@ class UseGroupsConfiguration
         }
 
         return self::$instance;
+    }
+
+    /**
+     * Get the configuration for the given use groups type as a comma-separated string.
+     *
+     * @param string $useType possible values: 'Audio', 'DisplayImage', 'Download', 'DownloadFile', 'DownloadImage', 'Fulltext', 'Image', 'Model', 'Score', 'Thumbnail', 'Video', 'Waveform'
+     *
+     * @return string
+     */
+    public function getAsString(string $useType): string
+    {
+        $useType = 'useGroups' . ucfirst($useType);
+        return array_key_exists($useType, $this->configurationAsStrings) ? $this->configurationAsStrings[$useType] : '';
     }
 
     /**
@@ -257,18 +272,6 @@ class UseGroupsConfiguration
     }
 
     /**
-     * Get the configuration for use groups.
-     *
-     * @access public
-     *
-     * @return array<string, string[]>
-     */
-    public function get(): array
-    {
-        return $this->useGroups;
-    }
-
-    /**
      * Get the configuration for given use groups type.
      *
      * @access private
@@ -281,6 +284,6 @@ class UseGroupsConfiguration
     private function getByType(string $useType): array
     {
         $useType = 'useGroups' . ucfirst($useType);
-        return array_key_exists($useType, $this->useGroups) ? $this->useGroups[$useType] : [];
+        return array_key_exists($useType, $this->configuration) ? $this->configuration[$useType] : [];
     }
 }

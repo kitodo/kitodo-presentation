@@ -12,7 +12,7 @@
 
 namespace Kitodo\Dlf\Common;
 
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use TYPO3\CMS\Core\Log\Logger;
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -50,19 +50,19 @@ class FullTextReader
      * @param string $id The "@ID" attribute of the physical structure node (METS) or the "@id" property
      * of the Manifest / Range (IIIF)
      * @param mixed[] $fileLocations The locations of the XML files
-     * @param mixed $physicalStructureNode The physical structure node (METS) or the Manifest / Range (IIIF)
+     * @param mixed[] $files The files for physical structure node (METS) or the Manifest / Range (IIIF)
      *
      * @return string The OCR full text
      */
-    public function getFromXml(string $id, array $fileLocations, $physicalStructureNode): string
+    public function getFromXml(string $id, array $fileLocations, array $files): string
     {
         $fullText = '';
 
-        $useGroupsFulltext = $this->getFullTextUseGroups();
+        $useGroupsFulltext = UseGroupsConfiguration::getInstance()->getFulltext();
         $textFormat = "";
-        if (!empty($physicalStructureNode)) {
+        if (!empty($files)) {
             while ($useGroupFulltext = array_shift($useGroupsFulltext)) {
-                if (!empty($physicalStructureNode['files'][$useGroupFulltext])) {
+                if (!empty($files[$useGroupFulltext])) {
                     // Get full text file.
                     // Use Helper::getUrl() instead of GeneralUtility::getUrl(),
                     // because the latter falls back to file_get_contents() for
@@ -132,19 +132,6 @@ class FullTextReader
             $this->logger->warning('Class "' . $class . ' does not exists for "' . $textFormat . ' text format"');
         }
         return $textMiniOcr;
-    }
-
-    /**
-     * Get full text file groups from extension configuration.
-     *
-     * @access private
-     *
-     * @return string[] The full text file groups
-     */
-    private function getFullTextUseGroups(): array
-    {
-        $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'files');
-        return GeneralUtility::trimExplode(',', $extConf['useGroupsFulltext']);
     }
 
     /**

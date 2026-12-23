@@ -13,6 +13,8 @@
 namespace Kitodo\Dlf\Common;
 
 use Kitodo\Dlf\Common\Solr\Solr;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
+use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use Kitodo\Dlf\Domain\Model\Metadata;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
 use Kitodo\Dlf\Domain\Repository\MetadataRepository;
@@ -21,7 +23,6 @@ use Kitodo\Dlf\Validation\DocumentValidator;
 use Solarium\QueryType\Update\Query\Document as QueryDocument;
 use Solarium\QueryType\Update\Query\Query;
 use Symfony\Component\Console\Input\InputInterface;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -156,9 +157,9 @@ class Indexer
                 }
                 // Index full text files if available.
                 if ($document->getCurrentDocument()->hasFulltext) {
-                    foreach ($document->getCurrentDocument()->physicalStructure as $pageNumber => $xmlId) {
+                    foreach (array_values($document->getCurrentDocument()->getPhysicalStructure()) as $pageNumber => $physicalNode) {
                         if ($success) {
-                            $success = self::processPhysical($document, $pageNumber, $document->getCurrentDocument()->physicalStructureInfo[$xmlId]);
+                            $success = self::processPhysical($document, $pageNumber, $physicalNode);
                         } else {
                             break;
                         }
@@ -349,8 +350,7 @@ class Indexer
         // Get metadata for logical unit.
         $metadata = $doc->metadataArray[$logicalUnit['id']] ?? [];
         if (!empty($metadata)) {
-            $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::$extKey, 'general');
-            $validator = new DocumentValidator($metadata, explode(',', $extConf['requiredMetadataFields']));
+            $validator = new DocumentValidator($metadata, GeneralConfiguration::getInstance()->getRequiredMetadataFields());
 
             if ($validator->hasAllMandatoryMetadataFields()) {
                 $metadata['author'] = self::removeAppendsFromAuthor($metadata['author']);
@@ -419,7 +419,7 @@ class Indexer
                     return false;
                 }
             } else {
-                Helper::error('There are missing mandatory fields (at least one of those: ' . $extConf['requiredMetadataFields'] . ') in this document');
+                Helper::error('There are missing mandatory fields (at least one of those: ' . GeneralConfiguration::getInstance()->getRequiredMetadataFieldsAsString() . ') in this document');
                 Helper::notice('Tip: If "record_id" field is missing then there is possibility that METS file still contains it but with the wrong source type attribute in "recordIdentifier" element');
                 return false;
             }
@@ -457,15 +457,13 @@ class Indexer
         $doc->configPid = $document->getPid();
         $fullText = $doc->getFullText($physicalUnit['id']);
         if (!empty($fullText)) {
-            // Read extension configuration.
-            $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::$extKey, 'files');
             // Create new Solr document.
             $updateQuery = self::$solr->service->createUpdate();
             $solrDoc = self::getSolrDocument($updateQuery, $document, $physicalUnit, $fullText);
             $solrDoc->setField(self::$solrFields['physical_id'], $physicalUnit['id']);
             $solrDoc->setField(self::$solrFields['logical_id'], $doc->smLinks['p2l'][$physicalUnit['id']] ?? []);
             $solrDoc->setField(self::$solrFields['page'], $page);
-            $useGroupsThumbnail = GeneralUtility::trimExplode(',', $extConf['useGroupsThumbnail']);
+            $useGroupsThumbnail = UseGroupsConfiguration::getInstance()->getThumbnail();
             while ($useGroupThumbnail = array_shift($useGroupsThumbnail)) {
                 if (!empty($physicalUnit['files'][$useGroupThumbnail])) {
                     $solrDoc->setField(self::$solrFields['thumbnail'], $doc->getFileLocation($physicalUnit['files'][$useGroupThumbnail]));
