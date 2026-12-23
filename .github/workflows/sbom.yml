@@ -1,0 +1,63 @@
+name: SBOM
+
+# Generates a software bill of materials (SPDX, JSON) from the lock files
+# (composer.lock, Build/package-lock.json) with Syft. composer.lock is not in
+# the repository, so it is created here: the SBOM lists the newest PHP
+# packages which composer.json allowed when the workflow ran. For a published
+# release the SBOM is attached to the release; a manual run only stores it as
+# a workflow artifact (the plain file, not a ZIP archive).
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    name: Software Bill of Materials
+    runs-on: ubuntu-latest
+    permissions:
+      # Attach the SBOM to the release.
+      contents: write
+    env:
+      SBOM_FILE: kitodo-presentation-${{ github.event.release.tag_name || github.sha }}.spdx.json
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      # Without --no-install, Syft would also list the development packages
+      # found in vendor/.
+      - name: Create composer.lock
+        run: composer update --no-install --no-interaction
+
+      # The action could upload the SBOM itself, but only as a ZIP archive.
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          format: spdx-json
+          output-file: ${{ runner.temp }}/${{ env.SBOM_FILE }}
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Upload SBOM as workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/${{ env.SBOM_FILE }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Attach SBOM to release
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" "$RUNNER_TEMP/$SBOM_FILE" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
