@@ -596,7 +596,8 @@ class SearchController extends AbstractController
                 $this->search['dateTo'] = '*';
             }
 
-            if ($dateFrom && $dateTo && $dateFrom > $dateTo) {
+            // An open range ("*") must not be reversed.
+            if ($dateFrom && $dateTo && $dateTo !== '*' && $dateFrom > $dateTo) {
                 $this->search['dateFrom'] = $dateTo;
                 $this->search['dateTo'] = $dateFrom;
             }
