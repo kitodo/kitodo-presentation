@@ -14,6 +14,7 @@ namespace Kitodo\Dlf\Middleware;
 
 use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\StdOutStream;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -47,9 +48,9 @@ class PageViewProxy implements MiddlewareInterface
 
     /**
      * @access protected
-     * @var mixed[]
+     * @var string
      */
-    protected array $extConf;
+    protected string $userAgent;
 
     /**
      * @access protected
@@ -67,8 +68,8 @@ class PageViewProxy implements MiddlewareInterface
     public function __construct()
     {
         $this->requestFactory = GeneralUtility::makeInstance(RequestFactory::class);
-        $this->extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get('dlf', 'general');
         $this->hashService = GeneralUtility::makeInstance(HashService::class);
+        $this->userAgent = GeneralConfiguration::getInstance()->getUserAgent();
     }
 
     /**
@@ -231,7 +232,7 @@ class PageViewProxy implements MiddlewareInterface
         try {
             $targetResponse = $this->requestFactory->request($url, 'HEAD', [
                 'headers' => [
-                    'User-Agent' => $this->extConf['userAgent'] ?? 'Kitodo.Presentation',
+                    'User-Agent' => $this->userAgent,
                 ]
             ]);
         } catch (\Exception $e) {
@@ -272,7 +273,7 @@ class PageViewProxy implements MiddlewareInterface
         try {
             $targetResponse = $this->requestFactory->request($url, 'GET', [
                 'headers' => [
-                    'User-Agent' => $this->extConf['userAgent'] ?? 'Kitodo.Presentation',
+                    'User-Agent' => $this->userAgent,
                 ],
 
                 // For performance, don't download content up-front. Rather, we'll

@@ -13,6 +13,7 @@
 namespace Kitodo\Dlf\Common;
 
 use Kitodo\Dlf\Common\Solr\Solr;
+use Kitodo\Dlf\Configuration\GeneralConfiguration;
 use Kitodo\Dlf\Configuration\UseGroupsConfiguration;
 use Kitodo\Dlf\Domain\Model\Metadata;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
@@ -22,7 +23,6 @@ use Kitodo\Dlf\Validation\DocumentValidator;
 use Solarium\QueryType\Update\Query\Document as QueryDocument;
 use Solarium\QueryType\Update\Query\Query;
 use Symfony\Component\Console\Input\InputInterface;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -350,8 +350,7 @@ class Indexer
         // Get metadata for logical unit.
         $metadata = $doc->metadataArray[$logicalUnit['id']] ?? [];
         if (!empty($metadata)) {
-            $extConf = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::$extKey, 'general');
-            $validator = new DocumentValidator($metadata, explode(',', $extConf['requiredMetadataFields']));
+            $validator = new DocumentValidator($metadata, GeneralConfiguration::getInstance()->getRequiredMetadataFields());
 
             if ($validator->hasAllMandatoryMetadataFields()) {
                 $metadata['author'] = self::removeAppendsFromAuthor($metadata['author']);
@@ -420,7 +419,7 @@ class Indexer
                     return false;
                 }
             } else {
-                Helper::error('There are missing mandatory fields (at least one of those: ' . $extConf['requiredMetadataFields'] . ') in this document');
+                Helper::error('There are missing mandatory fields (at least one of those: ' . GeneralConfiguration::getInstance()->getRequiredMetadataFieldsAsString() . ') in this document');
                 Helper::notice('Tip: If "record_id" field is missing then there is possibility that METS file still contains it but with the wrong source type attribute in "recordIdentifier" element');
                 return false;
             }
