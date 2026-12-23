@@ -874,7 +874,8 @@ class Helper
     public static function getUrl(string $url, bool $isTrustedLocation = false, array $allowedHosts = [], bool $onlyAllowedHosts = false): string|false
     {
         // Get extension configuration.
-        $maxSize = GeneralConfiguration::getInstance()->getMaxRemoteFileSize();
+        $generalConfiguration = GeneralConfiguration::getInstance();
+        $maxSize = $generalConfiguration->getMaxRemoteFileSize();
 
         /** @var UrlValidationService $urlValidationService */
         $urlValidationService = GeneralUtility::makeInstance(UrlValidationService::class);
@@ -885,9 +886,9 @@ class Helper
         /** @var RequestFactory $requestFactory */
         $requestFactory = GeneralUtility::makeInstance(RequestFactory::class);
         $configuration = [
-            'timeout' => (int) ($extConf['timeout'] ?? 30),
+            'timeout' => $generalConfiguration->getTimeout(),
             'headers' => [
-                'User-Agent' => GeneralConfiguration::getInstance()->getUserAgent(),
+                'User-Agent' => $generalConfiguration->getUserAgent(),
             ],
             // Redirects are followed manually below, so that every redirect
             // target can be validated before it is fetched.

@@ -67,6 +67,16 @@ class GeneralConfiguration extends AbstractExtensionConfiguration
     }
 
     /**
+     * Get the configured timeout.
+     *
+     * @return int
+     */
+    public function getTimeout(): int
+    {
+        return (int) ($this->configuration['timeout'] ?? 30);
+    }
+
+    /**
      * Get the configured user agent.
      *
      * @return string
