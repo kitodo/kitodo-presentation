@@ -85,6 +85,27 @@ class NavigationControllerTest extends AbstractControllerTestCase
     }
 
     #[Test]
+    public function canPageSelectActionWithoutFormData()
+    {
+        $settings = [
+            'storagePid' => self::$storagePid,
+            'solrcore' => self::$solrCoreId,
+        ];
+
+        // Crawlers request the form's URL with GET: there are no form data,
+        // only the parameters of the document the form belongs to.
+        $controller = $this->setUpController(NavigationController::class, $settings, '');
+        $request = $this->setUpRequest(
+            'pageSelect',
+            ['tx_dlf' => ['id' => 1001, 'page' => 3, 'double' => 0]]
+        );
+        $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+
+        $response = $controller->processRequest($request);
+        $this->assertEquals(303, $response->getStatusCode());
+    }
+
+    #[Test]
     public function canMapPageSelectFormWithUrlId()
     {
         $documentUrl = 'http://127.0.0.1:8093/sample_mets.xml';
