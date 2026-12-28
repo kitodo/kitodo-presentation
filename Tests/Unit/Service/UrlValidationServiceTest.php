@@ -151,7 +151,8 @@ class UrlValidationServiceTest extends UnitTestCase
             'wildcard matches a subdomain' => ['http://files.example.org/doc.xml', ['*.example.org'], true],
             'wildcard matches the base domain' => ['http://example.org/doc.xml', ['*.example.org'], true],
             'wildcard matches deeper subdomains' => ['http://a.b.example.org/doc.xml', ['*.example.org'], true],
-            'wildcard does not match a look-alike domain' => ['http://notexample.org/doc.xml', ['*.example.org'], false],
+            // ".invalid" never resolves (RFC 6761), so only the allow-list could accept this host
+            'wildcard does not match a look-alike domain' => ['http://notexample.invalid/doc.xml', ['*.example.invalid'], false],
             'allow-list permits an internal host' => ['http://10.0.0.1/doc.xml', ['10.0.0.1'], true],
             'allow-list permits the cloud metadata host' => ['http://169.254.169.254/doc.xml', ['169.254.169.254'], true],
             'allow-list still rejects other internal hosts' => ['http://10.0.0.2/doc.xml', ['10.0.0.1'], false],
