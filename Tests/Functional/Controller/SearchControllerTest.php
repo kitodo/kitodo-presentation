@@ -109,6 +109,20 @@ class SearchControllerTest extends AbstractControllerTestCase
         $this->assertEquals($expected, $actual);
     }
 
+    #[Test]
+    public function keepsOpenDateRange(): void
+    {
+        // The second request of a search contains the wildcard added by the first one.
+        $search = ['dateFrom' => '1800', 'dateTo' => '*'];
+        $settings = ['storagePid' => self::$storagePid, 'solrcore' => self::$solrCoreId];
+
+        $controller = $this->setUpController(SearchController::class, $settings, '{lastSearch -> f:format.json() -> f:format.raw()}');
+        $response = $controller->processRequest($this->setUpRequest('main', [], ['search' => $search]));
+
+        $response->getBody()->rewind();
+        self::assertSame(json_encode($search), $response->getBody()->getContents());
+    }
+
     /**
      * Return different search parameters with default (empty) values, which
      * all should lead to the same facet array as if only the title is provided.
