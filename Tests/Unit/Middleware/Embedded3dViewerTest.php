@@ -16,6 +16,7 @@ use Kitodo\Dlf\Middleware\Embedded3dViewer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
+use TYPO3\CMS\Core\Resource\Folder;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
@@ -60,6 +61,30 @@ class Embedded3dViewerTest extends UnitTestCase
         $html = $this->middleware->replacePlaceholders('', '{{viewerParam.x}}', $parameters, pathinfo($parameters['model']));
 
         self::assertSame('{{viewerParam.x}}', $html);
+    }
+
+    #[Test]
+    public function viewerBaseUrlUsesPublicFolderUrlAndAddsTrailingSlash(): void
+    {
+        $viewerFolder = $this->createMock(Folder::class);
+        $viewerFolder->expects(self::once())
+            ->method('getPublicUrl')
+            ->willReturn('/fileadmin/dlf_3d_viewers/dlf-aim-3d');
+        $method = new ReflectionMethod(Embedded3dViewer::class, 'getViewerBaseUrl');
+
+        self::assertSame('/fileadmin/dlf_3d_viewers/dlf-aim-3d/', $method->invoke($this->middleware, $viewerFolder));
+    }
+
+    #[Test]
+    public function viewerBaseUrlReturnsNullWhenFolderHasNoPublicUrl(): void
+    {
+        $viewerFolder = $this->createMock(Folder::class);
+        $viewerFolder->expects(self::once())
+            ->method('getPublicUrl')
+            ->willReturn(null);
+        $method = new ReflectionMethod(Embedded3dViewer::class, 'getViewerBaseUrl');
+
+        self::assertNull($method->invoke($this->middleware, $viewerFolder));
     }
 
     public static function modelUrlProvider(): array

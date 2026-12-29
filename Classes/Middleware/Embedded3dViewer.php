@@ -136,8 +136,12 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
 
         /** @var YamlFileLoader $yamlFileLoader */
         $yamlFileLoader = GeneralUtility::makeInstance(YamlFileLoader::class);
-        $viewerConfigPath = $defaultStorage->getName() . "/" . self::VIEWER_FOLDER . "/" . $viewer . "/";
-        $config = $yamlFileLoader->load($viewerConfigPath . self::VIEWER_CONFIG_YML)["viewer"];
+        $viewerBaseUrl = $this->getViewerBaseUrl($viewerFolder);
+        if ($viewerBaseUrl === null) {
+            return $this->errorResponse('Could not generate a public URL for viewer folder "' . $viewer . '"', $request);
+        }
+        $configFile = $viewerFolder->getFile(self::VIEWER_CONFIG_YML);
+        $config = $yamlFileLoader->load($configFile->getForLocalProcessing(false))["viewer"];
 
         if (empty($config["supportedModelFormats"])) {
             return $this->errorResponse('Required key "supportedModelFormats" does not exist in the file "' . self::VIEWER_CONFIG_YML . '" of viewer "' . $viewer . '" or has no value', $request);
@@ -159,7 +163,7 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
             }
         }
 
-        $html = $this->getViewerHtml($config, $viewerConfigPath, $viewerFolder, $parameters, (array) $modelInfo);
+        $html = $this->getViewerHtml($config, $viewerBaseUrl, $viewerFolder, $parameters, (array) $modelInfo);
         return new HtmlResponse($html);
     }
 
@@ -286,27 +290,40 @@ class Embedded3dViewer implements LoggerAwareInterface, MiddlewareInterface
      * @access protected
      *
      * @param mixed[] $config
-     * @param string $viewerConfigPath
+     * @param string $viewerBaseUrl
      * @param Folder $viewerFolder
      * @param mixed[] $parameters
      * @param array<string> $modelInfo
      *
      * @return string
      */
-    public function getViewerHtml(array $config, string $viewerConfigPath, Folder $viewerFolder, array $parameters, array $modelInfo): string
+    public function getViewerHtml(array $config, string $viewerBaseUrl, Folder $viewerFolder, array $parameters, array $modelInfo): string
     {
         $htmlFile = "index.html";
         if (!empty($config["base"])) {
             $htmlFile = $config["base"];
         }
 
-        $viewerUrl = $viewerConfigPath;
+        $viewerUrl = $viewerBaseUrl;
         if (!empty($config["url"])) {
             $viewerUrl = rtrim($config["url"]);
         }
 
         $html = $viewerFolder->getFile($htmlFile)->getContents();
         return $this->replacePlaceholders($viewerUrl, $html, $parameters, $modelInfo);
+    }
+
+    /**
+     * Get viewer base URL for given folder.
+     *
+     * @param Folder $viewerFolder
+     *
+     * @return string|null
+     */
+    private function getViewerBaseUrl(Folder $viewerFolder): ?string
+    {
+        $publicUrl = $viewerFolder->getPublicUrl();
+        return $publicUrl === null ? null : rtrim($publicUrl, '/') . '/';
     }
 
     /**
